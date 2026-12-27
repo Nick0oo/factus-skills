@@ -1,0 +1,8 @@
+# Use the installed stable alias locally. Quality and CI enforce the exact release.
+[toolchain]
+channel = "stable"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+
+[quality]
+rust = "1.100.1"

@@ -1,0 +1,55 @@
+name: Quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.task }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [quality, audit]
+    defaults:
+      run:
+        working-directory: project
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: project
+          persist-credentials: false
+
+      - name: Check for credentials
+        run: python3 scripts/quality.py secrets
+
+      - name: Install pinned Rust
+        run: |
+          version=$(python3 scripts/quality.py rust-version)
+          rustup toolchain install "$version" --profile minimal --component rustfmt,clippy
+          echo "RUSTUP_TOOLCHAIN=$version" >> "$GITHUB_ENV"
+
+      - name: Fetch locked dependencies
+        if: matrix.task == 'quality'
+        run: python3 scripts/quality.py fetch
+
+      - name: Check and test offline
+        if: matrix.task == 'quality'
+        env:
+          CARGO_NET_OFFLINE: 'true'
+          RUSTUP_AUTO_INSTALL: '0'
+        run: python3 scripts/quality.py
+
+      - name: Check RustSec advisories
+        if: matrix.task == 'audit'
+        run: |
+          version=$(python3 scripts/quality.py audit-version)
+          cargo install cargo-audit --version "$version" --locked
+          python3 scripts/quality.py audit

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "suites": {
+    "quality": [
+      { "name": "Calidad offline", "command": ["python", "scripts/quality.py"] }
+    ],
+    "audit": [
+      { "name": "RustSec", "command": ["python", "scripts/quality.py", "audit"] }
+    ]
+  }
+}
