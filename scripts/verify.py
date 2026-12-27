@@ -6,6 +6,7 @@ import re
 import runpy
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
 from install import SOURCE, install
@@ -25,6 +26,40 @@ def amount(value):
 
 
 class Collection(unittest.TestCase):
+    def test_http_contracts(self):
+        requests = {
+            "acceso": "POST /oauth/token",
+            "listados": "GET /v2/bills",
+            "ventas": "POST /v2/bills/validate",
+            "notas": "GET /v2/credit-notes",
+            "diagnostico": "GET /v2/companies",
+            "descargas": "GET /v2/documents/{trackId}/download-xml",
+            "radian": "GET /v2/receptions/bills",
+            "soporte": "GET /v2/adjustment-notes",
+            "nomina": "GET /v2/payrolls/DEMO7/download-application-response",
+            "rangos": "GET /v2/numbering-ranges",
+            "pay": "POST /v1/collections",
+        }
+        for key, expected in requests.items():
+            with self.subTest(module=key):
+                doc = read(SOURCE / f"factus-{key}/SKILL.md")
+                example, = re.findall(r"```http\n(.*?)\n```", doc, re.S)
+                lines = example.splitlines()
+                method, target, version = lines[0].split()
+                self.assertEqual(version, "HTTP/1.1")
+                self.assertEqual(f"{method} {urlsplit(target).path}", expected)
+                prefix = "pay-" if key == "pay" else ""
+                self.assertEqual(lines[1], f"Host: {prefix}api-sandbox.factus.com.co")
+                self.assertIn("Accept: application/json", lines)
+                if key == "acceso":
+                    fields = re.findall('name="([a-z_]+)"', example)
+                    self.assertCountEqual(fields, [
+                        "grant_type", "client_id", "client_secret", "username", "password",
+                    ])
+                    self.assertNotIn("Authorization:", example)
+                else:
+                    self.assertIn("Authorization: Bearer <token>", lines)
+
     def test_pay(self):
         doc = read(SOURCE / "factus-pay/SKILL.md")
         request = re.search(r"POST /v1/collections HTTP/1.1\nHost: pay-api-sandbox\.factus\.com\.co\n.*?\n\n(\{.*?\})\n", doc, re.S)
@@ -119,11 +154,27 @@ class Collection(unittest.TestCase):
             dest = Path(temp) / "prueba con espacios"
             install(dest, names)
             for name in names:
-                self.assertEqual(read(SOURCE / name / "SKILL.md"), read(dest / name / "SKILL.md"))
+                single = Path(temp) / f"copia-{name}"
+                install(single, [name])
+                self.assertEqual(list(single.iterdir()), [single / name])
+                for path in (SOURCE / name).rglob("*"):
+                    if path.is_file():
+                        rel = path.relative_to(SOURCE)
+                        self.assertEqual(path.read_bytes(), (single / rel).read_bytes())
+                        self.assertEqual(path.read_bytes(), (dest / rel).read_bytes())
+            marker = dest / names[-1] / "SKILL.md"
+            marker.write_text("edición local", encoding="utf-8")
             with self.assertRaises(FileExistsError):
-                install(dest, names)
+                install(dest, [names[-1]])
+            self.assertEqual(read(marker), "edición local")
             with self.assertRaises(ValueError):
                 install(dest, ["../ajena"])
+            with self.assertRaises(ValueError):
+                install(SOURCE / names[0] / "otra", [names[0]])
+            with patch("install.linked", side_effect=lambda p: p == dest):
+                with self.assertRaises(ValueError):
+                    install(dest / "subdirectorio", [names[0]])
+            self.assertFalse((dest / "subdirectorio").exists())
 
     def test_sales_query(self):
         doc = read(SOURCE / "factus-listados/SKILL.md")

@@ -29,7 +29,7 @@ python scripts/install.py ../tienda/.agents/skills factus-acceso factus-listados
 python scripts/install.py ../tienda/.claude/skills --all
 ```
 
-Si Python se llama `py -3` o `python3` en tu sistema, usa ese comando. El instalador no sustituye carpetas existentes. Revisa cualquier versión previa y guarda una copia antes de actualizar. Para desinstalar, retira únicamente las carpetas que instalaste. Abre una sesión nueva y menciona la skill por nombre.
+Si Python se llama `py -3` o `python3` en tu sistema, usa ese comando. Elige una ruta de destino sin enlaces simbólicos ni uniones. El instalador no sustituye carpetas existentes. Revisa cualquier versión previa y guarda una copia antes de actualizar. Para desinstalar, retira únicamente las carpetas que instalaste. Abre una sesión nueva y menciona la skill por nombre.
 
 ## Primer ejercicio
 
@@ -49,6 +49,12 @@ Espera una consulta GET con fechas de creación y estado 1, tres ventas únicas 
 Contratos revisados el 27 de diciembre de 2026 con el [índice de Factus](https://developers.factus.com.co/llms.txt), [rutas v2](https://developers.factus.com.co/endpoints), [Factus Pay](https://pay-developers.factus.com.co/) y páginas específicas enlazadas en cada flujo. Confirma la vigencia y la habilitación por empresa antes de integrar.
 
 Ejecuta `python scripts/verify.py` desde el repositorio. La verificación local comprueba metadatos, enlaces internos, formato de fuentes, instalación y ejemplos sin conectarse a Factus. Los archivos de `evals/` contienen escenarios sintéticos y criterios de revisión. Para una evaluación manual abre una sesión limpia por caso, proporciona solo la skill y el prompt, registra la respuesta y compárala con `expected_output`. Separa fallos de activación, contrato, seguridad y cobertura. El verificador no ejecuta modelos ni certifica respuestas remotas.
+
+| Alcance | Evidencia local | Validación pendiente |
+| --- | --- | --- |
+| 11 flujos | Instalación individual y conjunta, metadatos, enlaces locales y plantillas HTTP | Activación y calidad de las respuestas en cada asistente |
+| Factus v2 | Filtros de ventas, cálculo de la factura, reintento simulado y planificación de lotes | Respuestas autenticadas, validación DIAN y descarga de XML |
+| Pay | Importe, límites y cuerpo de creación sintético | Autenticación, cobro y entrega de avisos en sandbox |
 
 ## Simular en Rust estable
 
