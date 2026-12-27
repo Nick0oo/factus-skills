@@ -9,7 +9,7 @@ license: MIT
 1. Confirma si el objetivo es probar, integrar o consultar. Aísla la sesión por cuenta, ambiente y NIT esperado. El sandbox público es compartido. Usa secretos de un almacén local autorizados para ese origen, sin mostrarlos, pasarlos por argumentos ni reenviarlos tras una redirección.
 2. Para iniciar, usa el formulario de abajo. Deja que la biblioteca HTTP genere el límite multipart. La página específica de autenticación sitúa OAuth fuera de `/v2`.
 3. Guarda `access_token`, `refresh_token` y el vencimiento calculado con `expires_in` en almacenamiento protegido. Antes de expirar, coordina una sola renovación por sesión. Repite `POST /oauth/token` con el Bearer actual y formulario `grant_type=refresh_token`, `client_id`, `client_secret` y `refresh_token`. Sustituye ambos tokens de manera atómica. Ante 401 persistente detén el ciclo y solicita reconexión segura.
-4. Consulta `GET /v2/companies`. Compara el NIT devuelto con el autorizado. Bloquea cualquier otro acceso si difiere. Comprueba `GET /v2/subscriptions` para el módulo deseado y distingue suscripción de permiso individual.
+4. Consulta `GET /v2/companies`. Compara el NIT devuelto con el autorizado. Si difiere, aísla la sesión, bloquea cualquier otro acceso y pide reconexión a la empresa autorizada. Comprueba `GET /v2/subscriptions` para el módulo deseado y distingue suscripción de permiso individual.
 5. Para editar datos usa `PUT /v2/companies` tras revisar valores previos, `legal_organization_code`, `municipality_code` y campos condicionales. Para logo usa `POST /v2/companies/logo` con `image` multipart. Muestra el cambio antes de ejecutarlo y verifica con otra lectura.
 
 ```http

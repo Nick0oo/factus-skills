@@ -83,6 +83,12 @@ class Collection(unittest.TestCase):
         verified.add((scope, "a"*96))
         self.assertEqual(plan(scope, rows, verified)[0], [])
 
+    def test_invoice_draft_instructions(self):
+        doc = read(SOURCE / "factus-ventas/SKILL.md")
+        instructions = doc.split("```http", 1)[0]
+        self.assertRegex(instructions, r"(?i)borrador[^\n]*`payment_details\[\]\.amount`")
+        self.assertIn("aprobación humana", instructions)
+
     def test_invoice(self):
         invoice = json.loads(read(SOURCE / "factus-ventas/references/venta.json"))
         self.assertIs(invoice["send_email"], False)

@@ -7,7 +7,7 @@ license: MIT
 # Ajustar una venta
 
 1. Confirma el motivo, el efecto económico esperado y si existe factura electrónica relacionada. Para reducir o revertir una venta evalúa crédito. Para aumentar un valor evalúa débito. Si el efecto es ambiguo consulta al responsable y suspende la transmisión.
-2. Obtén `GET /v2/bills/{number}` con prefijo. Verifica emisor, cliente, validación, moneda, saldo y ajustes previos. Evita descontar dos veces una devolución. Usa el número completo en `bill_number`, nunca el ID interno ni el CUFE.
+2. Si hay factura relacionada, obtén `GET /v2/bills/{number}` con prefijo. Verifica emisor, cliente, validación, moneda, saldo y ajustes previos. Evita descontar dos veces una devolución. Usa el número completo en `bill_number`, nunca el ID interno ni el CUFE.
 3. Selecciona la ruta y el concepto de corrección de la tabla propia de la nota. Las páginas específicas publican débito pese a la respuesta discrepante en las preguntas frecuentes. Confirma disponibilidad en la cuenta y evita sustituir un débito por un crédito.
 
 | Operación | POST | customization_id con factura | Sin referencia |
@@ -16,7 +16,7 @@ license: MIT
 | Débito | `/v2/debit-notes/validate` | `30` | `32` |
 
 4. Solo en las modalidades sin referencia omite `bill_number` y aporta `billing_period` con fechas y horas de inicio y fin. Para cada nota asigna `reference_code` propia, `correction_concept_code`, `customer`, `items` con precios netos, impuestos y `payment_details`. Verifica rango y cuadra el ajuste con decimales exactos. Ejemplo de control para una devolución parcial de 3000.00 netos y 570.00 de impuesto supuesto, reducción de 3570.00.
-5. Muestra el antes y después y pide aprobación para transmitir a DIAN. Después de un timeout consulta el recurso correspondiente por referencia. Nunca cambies la referencia para forzar una nota. Reintenta solo si no se encontró registro, con idéntico cuerpo y autorización. Detén pendientes o diferencias.
+5. Muestra tipo, `customization_id`, `bill_number` o `billing_period`, motivo y saldo antes y después. Si faltan datos, detente. Pide aprobación humana del ajuste antes de transmitir a DIAN. Después de un timeout consulta el recurso correspondiente por referencia. Nunca cambies la referencia para forzar una nota. Reintenta solo si no se encontró registro, con idéntico cuerpo y autorización. Detén pendientes o diferencias.
 
 ```http
 GET /v2/credit-notes?filter%5Breference_code%5D=DEMO-NC-7 HTTP/1.1

@@ -18,7 +18,7 @@ Accept: application/json
 ```
 
 1. Revisa detalle de la familia por `GET {familia}/{id}`. Comprueba prefijo, tipo, activación y baja. Para facturas compara resolución, fechas, `is_expired` y límites con `GET /v2/numbering-ranges/dian`. Oculta `technical_key` incluso en errores.
-2. En rangos de facturación `current` identifica el próximo número. Si está entre `from` y `to`, quedan `to - current + 1`, incluyendo el último. Ante agotamiento, dato incoherente o vencimiento bloquea la selección.
+2. En rangos de facturación `current` identifica el próximo número. Si está entre `from` y `to`, quedan `to - current + 1`, incluyendo el último. Distingue capacidad teórica de disponibilidad y confirma que no haya colisiones con otros emisores antes de dar un número por disponible. Ante agotamiento, dato incoherente o vencimiento bloquea la selección.
 3. Si hay varios candidatos, pide la serie concreta y envía el `numbering_range_id` seleccionado en el documento. Si falta un rango, informa el motivo antes de plantear su creación.
 
 ## Controlar cambios

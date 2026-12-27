@@ -6,7 +6,7 @@ license: MIT
 
 # Migrar y diagnosticar
 
-Pide método, ruta sin datos, ambiente, versión, hora, estado, identificador de correlación opaco y nombres de campos rechazados. Reproduce con datos sintéticos y sin mutaciones. No compartas cabeceras, cuerpos, trazas completas ni credenciales. Una lectura mínima con sesión autorizada permite separar un fallo del entorno de un error en el documento.
+Ante un 422 pide solo ruta saneada, nombres de campos rechazados y estado. Para otros fallos pide método, ruta sin datos, ambiente, versión, hora, estado, identificador de correlación opaco y nombres de campos rechazados. Reproduce con datos sintéticos y sin mutaciones. No compartas cabeceras, cuerpos, trazas completas ni credenciales. Una lectura mínima con sesión autorizada permite separar un fallo del entorno de un error en el documento.
 
 ```http
 GET /v2/companies HTTP/1.1
@@ -18,7 +18,7 @@ Accept: application/json
 ## Revisar la migración
 
 - Usa rutas de negocio `/v2`. Conserva `POST /oauth/token` en la raíz. Mapea los antiguos ID de cliente a códigos vigentes de `identification_document_code`, `legal_organization_code`, `tribute_code` y `municipality_code`. Consulta las tablas, porque renombrar el ID puede producir otro significado.
-- Mapea `unit_measure_code` y `standard_code` en las líneas. En v2 `items[].price` es neto sin impuestos ni descuento. Para un único IVA supuesto de 19 % sin otros conceptos, 11900.00 brutos pasan a 10000.00 netos. Si faltan bases o tasas, no deduzcas una tarifa. Compara importes decimales antes y después.
+- Mapea `unit_measure_code` y `standard_code` en las líneas. En v2 `items[].price` es neto sin impuestos ni descuento. Para un único IVA supuesto de 19 % sin otros conceptos, 11900.00 brutos pasan a 10000.00 netos. Si faltan bases o tasas, no deduzcas una tarifa. Compara importes decimales antes y después. Muestra precio neto, importe por impuesto de `taxes` y total. Concilia la suma de `payment_details[].amount` con el saldo a pagar.
 - Convierte `tax_rate` a `taxes` con código y `rate`, revisa `is_excluded` y usa `rate` en `withholding_taxes`. No confundas exclusión y tarifa cero.
 - Traslada forma y medio a `payment_details` por pago, con `amount` y vencimiento si aplica. Registra anticipos en `prepayment_details`. Reserva `cash_rounding_amount` para diferencias justificadas de denominación de hasta ±500.00. No tapes diferencias de impuesto.
 - Ejecuta contratos sintéticos y lecturas paralelas antes de cortar tráfico. Mantén un único emisor, conserva las referencias entre versiones y detén escrituras si el control de totales falla.
@@ -32,7 +32,7 @@ Accept: application/json
 | 402 o 403 | Comprueba suscripción o permisos. No pruebes credenciales de otro NIT. |
 | 404 | Revisa versión, prefijo e identificador esperado. |
 | 409 | Localiza el pendiente por referencia y confirma su estado sin borrarlo. |
-| 429 | Respeta `Retry-After` y cuota compartida de 80 por minuto por usuario. |
+| 429 | Respeta `Retry-After` y la cuota compartida de 80 por minuto por usuario. Limita los reintentos. |
 | 500, 503 o timeout | Limita reintentos de lecturas con espera creciente. Para escrituras consulta primero el resultado y evita duplicar. En facturas solo reintenta con la misma referencia y cuerpo si está autorizado y no hay registro. |
 
 Entrega causa probable, evidencia, corrección mínima, prueba de regresión y criterio de reversión. Distingue hipótesis de confirmación.

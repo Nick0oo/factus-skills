@@ -24,14 +24,14 @@ Content-Type: application/json
 {"reference_code":"DEMO-P-17","amount":"19040.00","expiration":"1200"}
 ```
 
-2. No crees ni compartas el QR sin autorización. `201` indica creación. `200` puede recuperar un recaudo existente. Contrasta referencia e importe y revisa `data.status` antes de mostrarlo. `ready` no acredita pago.
+2. Muestra en el borrador la ruta y la referencia si está confirmada. Expresa `amount` y `expiration` como cadenas. No crees ni compartas el QR sin autorización. `201` indica creación. `200` puede recuperar un recaudo existente. Contrasta referencia e importe y revisa `data.status` antes de mostrarlo. `ready` no acredita pago.
 3. Tras timeout consulta `GET /v1/collections/DEMO-P-17`. Si no existe y la autorización sigue vigente, reintenta como máximo una vez con idéntica referencia y cuerpo. Para renovar un QR vencido confirma que sigue impago y conserva referencia y monto con nueva expiración aprobada. Nunca generes otro cobro ante incertidumbre.
 4. Lista con `GET /v1/collections?status=paid&page=1` o `reference_code` directo. Recorre páginas. El listado omite el QR, disponible en el detalle. Separa `ready`, `paid` y `failed`. Informa órdenes conciliadas y discrepancias sin exponer el QR ni la llave de pago.
 
 ## Recibir avisos de pago
 
 - Configura HTTPS, limita tamaño y redacta la consulta en proxy y aplicación. Pay envía un POST con `key` en la URL. Rechaza claves ausentes, repetidas o incorrectas con 401 y compara con una función de tiempo constante. No supongas una firma diferente.
-- Valida `data.status=paid`, compañía asignada a esa URL, `data.reference_code` e importe numérico en **pesos**, leído con decimal exacto. Contrasta el detalle autorizado antes de acreditar. Si difiere, guarda para revisión y no apliques el pago.
+- Valida `data.status=paid`, compañía asignada a esa URL, `data.reference_code` e importe numérico en **pesos**, leído con decimal exacto. Contrasta referencia e importe con la orden y el detalle autorizado antes de acreditar. Si difiere, guarda para revisión y no apliques el pago.
 - Guarda el evento de forma duradera y responde 2xx dentro de diez segundos. Procesa en segundo plano con una restricción única por ambiente, empresa y referencia. Un duplicado válido ya guardado recibe 200 sin otro abono. Si falla la persistencia devuelve error para permitir reentrega. Un pago no autoriza emitir factura ni enviar correos.
 
 ## Límites de ejecución
