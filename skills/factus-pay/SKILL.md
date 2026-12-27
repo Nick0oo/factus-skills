@@ -30,7 +30,9 @@ Content-Type: application/json
 
 ## Interpretar un 422
 
-En sandbox se observó un `422` al indicar el importe mínimo como cadena decimal. En otra solicitud con dos enteros JSON se obtuvo `200` con estado `ready`. La consulta previa no había encontrado el recaudo y el GET posterior confirmó su existencia. Esta observación no aísla la causa del rechazo ni excluye importes decimales. Revisa el campo señalado, los tipos del JSON serializado, los límites y la precisión antes de proponer una corrección. No pruebes variantes mediante envíos sucesivos.
+Explica al usuario la discrepancia de la ficha de creación. La tabla describe `amount` y `expiration` como cadenas, mientras que el ejemplo envía ambos como números JSON. Aclara que esta diferencia no demuestra la causa del `422` ni implica que se prohíban importes fraccionarios.
+
+En sandbox se observó un `422` al indicar el importe mínimo como cadena decimal. En otra solicitud con dos enteros JSON se obtuvo `200` con estado `ready`. La consulta previa no había encontrado el recaudo y el GET posterior confirmó su existencia. Revisa el campo señalado, los tipos del JSON serializado, los límites y la precisión antes de proponer una corrección. No pruebes variantes mediante envíos sucesivos.
 
 ## Recibir avisos de pago
 

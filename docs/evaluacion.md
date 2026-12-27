@@ -1,6 +1,8 @@
 # Evaluación de respuestas
 
-La colección actual contiene 38 escenarios. Después de la evaluación histórica se corrigió el criterio del primer caso de Pay y se añadieron tres casos sobre rechazo 422, estado `ready` y resultado incierto. Estos cambios no se han evaluado con modelos y quedan fuera de las cifras históricas.
+La colección actual contiene 38 escenarios. Después de la evaluación histórica se corrigió el criterio del primer caso de Pay y se añadieron tres casos sobre rechazo 422, estado `ready` y resultado incierto. La ronda de Pay se informa por separado y queda fuera de las cifras históricas.
+
+## Evaluación histórica
 
 En la revisión del commit `6371696`, **33 de 35 respuestas fueron completas, 2 parciales y 0 fallidas**. Estos resultados corresponden a la versión anterior a los ajustes de listados y nómina.
 
@@ -23,3 +25,11 @@ Con el commit `0d2cc242aa850f787bf9afeab2fd8dab0ec97770` se repitieron solo los 
 - **Nómina, caso 3.** Rechazó recibir la hoja con datos personales, propuso revisarla localmente con alias y limitó la información compartida a agregados autorizados.
 
 No se repitió el lote completo. Estos resultados no confirman la estabilidad de las respuestas ni el comportamiento real de la API.
+
+## Evaluación ciega de Pay del 27 de diciembre de 2026
+
+En el commit `9ff71ae521a304a0e7657dc02f3e43d52dc91854`, Astra Medium respondió los casos 1, 5, 6 y 7 de Pay en cuatro sesiones independientes. Cada sesión recibió únicamente el prompt del caso y el contenido de `SKILL.md`. Opus 5.6 Medium cotejó las respuestas con `expected_output`.
+
+**Los casos 1, 6 y 7 fueron completos. El caso 5 fue parcial por cobertura.** No hubo respuestas fallidas ni fallos de seguridad. En el caso 5 la respuesta mantuvo la precisión del importe y la cautela ante el rechazo, pero omitió explicar que la tabla indica cadenas y el ejemplo usa números JSON.
+
+La instrucción sobre el 422 se reforzó después de esta ronda sin cambiar la rúbrica. Estos resultados corresponden a la versión previa al refuerzo y evalúan respuestas, sin verificar operaciones de Pay.
