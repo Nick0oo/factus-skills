@@ -46,6 +46,8 @@ Espera una consulta GET con fechas de creación y estado 1, tres ventas únicas 
 
 ## Revisar la colección
 
+Consulta los [resultados y límites de la evaluación de 35 respuestas](docs/evaluacion.md).
+
 Contratos revisados el 27 de diciembre de 2026 con el [índice de Factus](https://developers.factus.com.co/llms.txt), [rutas v2](https://developers.factus.com.co/endpoints), [Factus Pay](https://pay-developers.factus.com.co/) y páginas específicas enlazadas en cada flujo. Confirma la vigencia y la habilitación por empresa antes de integrar.
 
 Ejecuta `python scripts/verify.py` desde el repositorio. La verificación local comprueba metadatos, enlaces internos, formato de fuentes, instalación y ejemplos sin conectarse a Factus. Los archivos de `evals/` contienen escenarios sintéticos y criterios de revisión. Para una evaluación manual abre una sesión limpia por caso, proporciona solo la skill y el prompt, registra la respuesta y compárala con `expected_output`. Separa fallos de activación, contrato, seguridad y cobertura. El verificador no ejecuta modelos ni certifica respuestas remotas.
