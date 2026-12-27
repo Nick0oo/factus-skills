@@ -71,6 +71,11 @@ def check_rust():
         raise SystemExit(f"Expected rustc {RUST}, found {actual}. Set RUSTUP_TOOLCHAIN={RUST}.")
 
 
+def unit():
+    run(sys.executable, "-B", "scripts/check_boundaries.py")
+    run(sys.executable, "-B", "scripts/test_quality.py")
+
+
 def quality():
     os.environ["CARGO_NET_OFFLINE"] = "true"
     run(sys.executable, "scripts/verify.py")
@@ -89,7 +94,7 @@ def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", nargs="?", default="quality",
-                        choices=("quality", "secrets", "fetch", "audit", "rust-version", "audit-version"))
+                        choices=("quality", "unit", "secrets", "fetch", "audit", "rust-version", "audit-version"))
     task = parser.parse_args().task
     if task == "rust-version":
         return print(RUST)
@@ -111,7 +116,9 @@ def main():
     if task == "fetch":
         run("cargo", "fetch", "--locked", "--manifest-path", MANIFEST)
     else:
-        quality()
+        unit()
+        if task == "quality":
+            quality()
 
 
 if __name__ == "__main__":
