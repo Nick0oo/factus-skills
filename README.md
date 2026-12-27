@@ -43,3 +43,17 @@ Espera una consulta GET con fechas de creación y estado 1, tres ventas únicas 
 Contratos revisados el 27 de diciembre de 2026 con el [índice de Factus](https://developers.factus.com.co/llms.txt), [rutas v2](https://developers.factus.com.co/endpoints) y páginas específicas enlazadas en cada flujo. Confirma la vigencia y la habilitación por empresa antes de integrar.
 
 Ejecuta `python scripts/verify.py` desde el repositorio. La verificación local comprueba metadatos, enlaces internos, formato de fuentes, instalación y ejemplos sin conectarse a Factus. Los archivos de `evals/` contienen escenarios sintéticos y criterios de revisión. Para una evaluación manual abre una sesión limpia por caso, proporciona solo la skill y el prompt, registra la respuesta y compárala con `expected_output`. Separa fallos de activación, contrato, seguridad y cobertura. El verificador no ejecuta modelos ni certifica respuestas remotas.
+
+## Simular en Rust estable
+
+El [proyecto de ejemplo](examples/rust/Cargo.toml) usa solo la biblioteca estándar. Compílalo desde esta copia completa, pues incluye el [JSON de venta](skills/factus-ventas/references/venta.json). El [programa](examples/rust/src/main.rs) simula un primer timeout y varios resultados de la búsqueda. No abre conexiones, no lee credenciales ni concede permisos reales.
+
+```sh
+cargo run --locked --offline --manifest-path examples/rust/Cargo.toml
+cargo run --locked --offline --manifest-path examples/rust/Cargo.toml -- ausente
+cargo run --locked --offline --manifest-path examples/rust/Cargo.toml -- existente
+cargo run --locked --offline --manifest-path examples/rust/Cargo.toml -- timeout
+cargo test --locked --offline --manifest-path examples/rust/Cargo.toml
+```
+
+Sin argumentos solo se produce un borrador. Con `ausente` se simula autorización para repetir el POST después del GET, con la referencia y el cuerpo originales. Con `existente` se recupera la emisión previa. Con `timeout` se detiene tras el segundo intento. Prueba también `incierta`, `diferente` y `pendiente`. En una integración real, conserva solicitud y autorización de forma duradera, compara el documento recuperado y bloquea ejecuciones simultáneas por NIT y referencia.
