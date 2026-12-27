@@ -27,10 +27,13 @@ fn hundredths(raw: &str) -> Option<u64> {
 
 fn draft(raw: &str) -> Option<String> {
     let amount = hundredths(raw)?;
+    let pesos = amount / 100;
+    let value = match amount % 100 {
+        0 => pesos.to_string(),
+        fraction => format!("{pesos}.{fraction:02}"),
+    };
     Some(format!(
-        r#"{{"reference_code":"DEMO-P-17","amount":"{}.{:02}","expiration":"1200"}}"#,
-        amount / 100,
-        amount % 100
+        r#"{{"reference_code":"DEMO-P-17","amount":{value},"expiration":1200}}"#
     ))
 }
 
@@ -78,10 +81,19 @@ mod tests {
     }
 
     #[test]
+    fn preserves_fractional_pesos_in_local_drafts() {
+        for (input, expected) in [("1500.1", "1500.10"), ("1500.01", "1500.01")] {
+            let field = format!(r#""amount":{expected},"expiration":1200"#);
+            assert!(draft(input).is_some_and(|body| body.contains(&field)));
+        }
+    }
+
+    #[test]
     fn matches_the_http_example() {
         let doc = include_str!("../../../skills/factus-pay/SKILL.md");
         let expected = doc.lines().find(|line| line.starts_with('{'));
         assert!(expected.is_some());
+        assert_eq!(draft("19040").as_deref(), expected);
         assert_eq!(draft("19040.00").as_deref(), expected);
     }
 }

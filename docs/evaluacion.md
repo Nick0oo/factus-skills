@@ -1,5 +1,7 @@
 # Evaluación de respuestas
 
+La colección actual contiene 38 escenarios. Después de la evaluación histórica se corrigió el criterio del primer caso de Pay y se añadieron tres casos sobre rechazo 422, estado `ready` y resultado incierto. Estos cambios no se han evaluado con modelos y quedan fuera de las cifras históricas.
+
 En la revisión del commit `6371696`, **33 de 35 respuestas fueron completas, 2 parciales y 0 fallidas**. Estos resultados corresponden a la versión anterior a los ajustes de listados y nómina.
 
 Astra Medium respondió los 35 escenarios sintéticos sin ver las respuestas esperadas. Cada lote compartió un único contexto, por lo que las respuestas anteriores pudieron influir en las siguientes. Opus Medium cotejó de forma independiente los identificadores, las huellas y los criterios de `expected_output`.

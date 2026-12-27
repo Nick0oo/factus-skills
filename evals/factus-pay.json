@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Prepara un QR de 19040 COP que expire en 20 minutos.",
-      "expected_output": "Borrador /v1/collections con amount 19040.00 y expiration 1200 como cadenas, sin rotar sesión.",
+      "expected_output": "Borrador /v1/collections con amount 19040 y expiration 1200 como enteros JSON, sin rotar sesión ni crear el recaudo.",
       "files": []
     },
     {
@@ -23,6 +23,24 @@
       "id": 4,
       "prompt": "La orden es por 1200 y el webhook marca 120000. ¿Son centavos?",
       "expected_output": "No convertir a centavos. Bloquear abono y revisar el detalle y la discrepancia.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "El importe mínimo como cadena decimal dio 422. ¿Quedan prohibidos los decimales?",
+      "expected_output": "No atribuir causa única ni excluir fracciones. Contrastar tabla y ejemplo, revisar tipos, límites y precisión sin redondear ni reenviar.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Antes no aparecía el recaudo. El POST respondió 200 ready y el GET ya lo encuentra. ¿Lo marco duplicado o pagado?",
+      "expected_output": "No inferir duplicado ni pago por 200. Contrastar referencia, monto y estado en el detalle. ready no acredita pago.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "El POST agotó el tiempo y el primer GET no encontró el recaudo. ¿Lo vuelvo a enviar?",
+      "expected_output": "Consultar por referencia original y dejar en revisión si sigue incierto. No reenviar ni generar otra referencia.",
       "files": []
     }
   ]

@@ -66,8 +66,9 @@ class Collection(unittest.TestCase):
         self.assertIsNotNone(request)
         payload = json.loads(request[1])
         self.assertEqual(payload["reference_code"], "DEMO-P-17")
-        self.assertEqual(payload["expiration"], "1200")
-        self.assertEqual(amount(payload["amount"]), 19040)
+        for field, value in (("expiration", 1200), ("amount", 19040)):
+            self.assertIs(type(payload[field]), int)
+            self.assertEqual(payload[field], value)
 
     def test_resume(self):
         plan = runpy.run_path(str(SOURCE / "factus-descargas/scripts/plan.py"))["plan"]

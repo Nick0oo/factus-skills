@@ -78,4 +78,6 @@ Sin argumentos solo se produce un borrador. Con `ausente` se simula autorizació
 cargo run --locked --offline --manifest-path examples/rust/Cargo.toml -- pay 19040.00
 ```
 
-El [validador](examples/rust/src/pay.rs) usa enteros de centésimas internamente y devuelve el importe como cadena de pesos. Rechaza montos fuera de rango y precisiones superiores a dos decimales. El QR y la autenticación quedan fuera de la simulación.
+El [validador](examples/rust/src/pay.rs) calcula en centésimas y genera un borrador con dos enteros JSON para pesos enteros y segundos. Conserva las fracciones exactas como números JSON locales. Confirma su aceptación antes de transmitir, dada la diferencia entre la tabla y el [ejemplo oficial](https://pay-developers.factus.com.co/recaudos/crear/). Rechaza montos fuera de rango y precisiones superiores a dos decimales.
+
+La simulación no crea QR ni inicia sesión. Autenticar en Pay invalida el token anterior del usuario de inmediato. Coordina la rotación con el titular. Un HTTP 200 no confirma por sí solo pago ni duplicado. Si queda alguna duda, consulta el detalle por referencia sin reenviar.

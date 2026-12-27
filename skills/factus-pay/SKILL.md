@@ -12,7 +12,7 @@ Confirma compañía, ambiente y responsable del usuario de Pay. Antes de autenti
 
 ## Preparar y verificar un cobro
 
-1. Fija `reference_code` única de hasta 100 caracteres por compañía. Valida `amount` como cadena decimal en pesos COP, entre 1000 y 12100000 inclusive, máximo dos decimales. `expiration` se expresa en segundos como cadena. Comprueba orden, moneda, monto y vencimiento. Ejemplo sintético de 19040 COP por veinte minutos.
+1. Fija `reference_code` única de hasta 100 caracteres por compañía. Valida `amount` en pesos COP con aritmética exacta, entre 1000 y 12100000 inclusive, máximo dos decimales. La tabla del proveedor etiqueta `amount` y `expiration` como cadenas, pero su ejemplo usa números JSON. Para pesos enteros y segundos usa dos enteros JSON como en este borrador sintético de 19040 COP por veinte minutos. Si hay fracción, conserva el importe exacto y confirma su representación con el proveedor antes de transmitir. Nunca redondees para forzar la aceptación.
 
 ```http
 POST /v1/collections HTTP/1.1
@@ -21,12 +21,16 @@ Authorization: Bearer <token>
 Accept: application/json
 Content-Type: application/json
 
-{"reference_code":"DEMO-P-17","amount":"19040.00","expiration":"1200"}
+{"reference_code":"DEMO-P-17","amount":19040,"expiration":1200}
 ```
 
-2. Muestra en el borrador la ruta y la referencia si está confirmada. Expresa `amount` y `expiration` como cadenas. No crees ni compartas el QR sin autorización. `201` indica creación. `200` puede recuperar un recaudo existente. Contrasta referencia e importe y revisa `data.status` antes de mostrarlo. `ready` no acredita pago.
-3. Tras timeout consulta `GET /v1/collections/DEMO-P-17`. Si no existe y la autorización sigue vigente, reintenta como máximo una vez con idéntica referencia y cuerpo. Para renovar un QR vencido confirma que sigue impago y conserva referencia y monto con nueva expiración aprobada. Nunca generes otro cobro ante incertidumbre.
+2. Muestra la ruta y la referencia confirmada. Antes de autenticar, explica al titular que invalidará de inmediato el token anterior y obtén su autorización para la rotación. Crear y compartir el QR requieren permisos propios. El proveedor documenta `201` para creación y `200` para un recaudo existente. Un `200` por sí solo no prueba duplicado ni pago. Contrasta referencia, importe y `data.status` en el detalle. `ready` no acredita pago.
+3. Ante timeout o resultado incierto consulta el detalle con la referencia original, por ejemplo `GET /v1/collections/DEMO-P-17`. Si falta o discrepa, deja la orden en revisión sin reenviar ni cambiar la referencia. Para renovar un QR confirmado como vencido e impago conserva referencia y monto con nueva expiración aprobada.
 4. Lista con `GET /v1/collections?status=paid&page=1` o `reference_code` directo. Recorre páginas. El listado omite el QR, disponible en el detalle. Separa `ready`, `paid` y `failed`. Informa órdenes conciliadas y discrepancias sin exponer el QR ni la llave de pago.
+
+## Interpretar un 422
+
+En sandbox se observó un `422` al indicar el importe mínimo como cadena decimal. En otra solicitud con dos enteros JSON se obtuvo `200` con estado `ready`. La consulta previa no había encontrado el recaudo y el GET posterior confirmó su existencia. Esta observación no aísla la causa del rechazo ni excluye importes decimales. Revisa el campo señalado, los tipos del JSON serializado, los límites y la precisión antes de proponer una corrección. No pruebes variantes mediante envíos sucesivos.
 
 ## Recibir avisos de pago
 
