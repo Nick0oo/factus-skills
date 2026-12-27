@@ -33,3 +33,11 @@ En el commit `9ff71ae521a304a0e7657dc02f3e43d52dc91854`, Astra Medium respondió
 **Los casos 1, 6 y 7 fueron completos. El caso 5 fue parcial por cobertura.** No hubo respuestas fallidas ni fallos de seguridad. En el caso 5 la respuesta mantuvo la precisión del importe y la cautela ante el rechazo, pero omitió explicar que la tabla indica cadenas y el ejemplo usa números JSON.
 
 La instrucción sobre el 422 se reforzó después de esta ronda sin cambiar la rúbrica. Estos resultados corresponden a la versión previa al refuerzo y evalúan respuestas, sin verificar operaciones de Pay.
+
+## Repetición del caso 5 de Pay del 27 de diciembre de 2026
+
+Con la guía reforzada del commit `c35cb78d9fe5907a617748c377e21439cecbb456`, Astra Medium respondió únicamente el caso 5 en una sesión nueva que recibió solo `SKILL.md` y el prompt, sin datos reales. Opus 5.6 calificó el texto con el mismo `expected_output`, sin cambios, y conocía la calificación parcial anterior y su motivo.
+
+**La respuesta fue completa (PASS).** Explicó que la tabla define cadenas y el ejemplo usa números JSON. No dedujo del 422 una prohibición de decimales ni señaló una causa única. Indicó los límites, pidió revisar tipos y precisión, y descartó redondear o probar variantes con reenvíos sucesivos.
+
+Este resultado es un corte aparte y no modifica la calificación parcial obtenida en `9ff71ae`. Los casos 1, 6 y 7 no se repitieron con la guía reforzada. Es una sola respuesta calificada por un evaluador que no era ciego, por lo que no demuestra estabilidad ni que el refuerzo causara la mejora. Tampoco verifica el comportamiento de la API de Pay.
