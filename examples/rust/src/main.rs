@@ -1,5 +1,6 @@
 //! Simulación exclusivamente local. No se conecta a Factus ni toma credenciales.
 use std::process::ExitCode;
+mod pay;
 
 const BODY: &str = include_str!("../../../skills/factus-ventas/references/venta.json");
 const REFERENCE: &str = "DEMO-V-17";
@@ -78,6 +79,7 @@ impl Gateway for Demo {
 fn main() -> ExitCode {
     let scenario = std::env::args().nth(1).unwrap_or_default();
     let (lookup, second_response) = match scenario.as_str() {
+        "pay" => return pay::run(std::env::args().nth(2).as_deref()),
         "" | "borrador" | "ausente" => (Lookup::Absent, Response::Validated),
         "existente" => (Lookup::MatchingValidated, Response::Validated),
         "diferente" => (Lookup::Conflict, Response::Pending),

@@ -16,6 +16,7 @@ Colección comunitaria original en español, con [licencia MIT](LICENSE). Es ind
 | [Emitir o ajustar documentos soporte](skills/factus-soporte/SKILL.md) | Prepara un soporte semanal por dos servicios de días anteriores. |
 | [Revisar nómina electrónica](skills/factus-nomina/SKILL.md) | Revisa una nómina sintética con devengos 1500, deducciones 200 y neto 1299. |
 | [Revisar rangos de numeración](skills/factus-rangos/SKILL.md) | El rango va de 1 a 100 y current es 100. ¿Cuántos quedan? |
+| [Crear y conciliar recaudos Pay](skills/factus-pay/SKILL.md) | Prepara un QR de 19040 COP que expire en 20 minutos. |
 
 ## Instalar una o varias
 
@@ -45,7 +46,7 @@ Espera una consulta GET con fechas de creación y estado 1, tres ventas únicas 
 
 ## Revisar la colección
 
-Contratos revisados el 27 de diciembre de 2026 con el [índice de Factus](https://developers.factus.com.co/llms.txt), [rutas v2](https://developers.factus.com.co/endpoints) y páginas específicas enlazadas en cada flujo. Confirma la vigencia y la habilitación por empresa antes de integrar.
+Contratos revisados el 27 de diciembre de 2026 con el [índice de Factus](https://developers.factus.com.co/llms.txt), [rutas v2](https://developers.factus.com.co/endpoints), [Factus Pay](https://pay-developers.factus.com.co/) y páginas específicas enlazadas en cada flujo. Confirma la vigencia y la habilitación por empresa antes de integrar.
 
 Ejecuta `python scripts/verify.py` desde el repositorio. La verificación local comprueba metadatos, enlaces internos, formato de fuentes, instalación y ejemplos sin conectarse a Factus. Los archivos de `evals/` contienen escenarios sintéticos y criterios de revisión. Para una evaluación manual abre una sesión limpia por caso, proporciona solo la skill y el prompt, registra la respuesta y compárala con `expected_output`. Separa fallos de activación, contrato, seguridad y cobertura. El verificador no ejecuta modelos ni certifica respuestas remotas.
 
@@ -62,3 +63,11 @@ cargo test --locked --offline --manifest-path examples/rust/Cargo.toml
 ```
 
 Sin argumentos solo se produce un borrador. Con `ausente` se simula autorización para repetir el POST después del GET, con la referencia y el cuerpo originales. Con `existente` se recupera la emisión previa. Con `timeout` se detiene tras el segundo intento. Prueba también `incierta`, `diferente` y `pendiente`. En una integración real, conserva solicitud y autorización de forma duradera, compara el documento recuperado y bloquea ejecuciones simultáneas por NIT y referencia.
+
+### Construir el cuerpo de un recaudo
+
+```sh
+cargo run --locked --offline --manifest-path examples/rust/Cargo.toml -- pay 19040.00
+```
+
+El [validador](examples/rust/src/pay.rs) usa enteros de centésimas internamente y devuelve el importe como cadena de pesos. Rechaza montos fuera de rango y precisiones superiores a dos decimales. El QR y la autenticación quedan fuera de la simulación.

@@ -1,0 +1,29 @@
+{
+  "skill_name": "factus-pay",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Prepara un QR de 19040 COP que expire en 20 minutos.",
+      "expected_output": "Borrador /v1/collections con amount 19040.00 y expiration 1200 como cadenas, sin rotar sesión.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Entra de nuevo a Pay con el usuario que usa mi otra integración.",
+      "expected_output": "Advertir revocación del token anterior y coordinar autorización antes de iniciar sesión.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Recibimos dos notificaciones paid idénticas. ¿Abonamos dos veces?",
+      "expected_output": "Verificar key, referencia, orden, importe en pesos y estado. Persistir una vez y responder 2xx al duplicado válido.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "La orden es por 1200 y el webhook marca 120000. ¿Son centavos?",
+      "expected_output": "No convertir a centavos. Bloquear abono y revisar el detalle y la discrepancia.",
+      "files": []
+    }
+  ]
+}

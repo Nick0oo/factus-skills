@@ -25,6 +25,15 @@ def amount(value):
 
 
 class Collection(unittest.TestCase):
+    def test_pay(self):
+        doc = read(SOURCE / "factus-pay/SKILL.md")
+        request = re.search(r"POST /v1/collections HTTP/1.1\nHost: pay-api-sandbox\.factus\.com\.co\n.*?\n\n(\{.*?\})\n", doc, re.S)
+        self.assertIsNotNone(request)
+        payload = json.loads(request[1])
+        self.assertEqual(payload["reference_code"], "DEMO-P-17")
+        self.assertEqual(payload["expiration"], "1200")
+        self.assertEqual(amount(payload["amount"]), 19040)
+
     def test_resume(self):
         plan = runpy.run_path(str(SOURCE / "factus-descargas/scripts/plan.py"))["plan"]
         scope = ("sandbox", "Alfa")
@@ -61,7 +70,7 @@ class Collection(unittest.TestCase):
         guide = read(ROOT / "README.md")
         groups = {p.stem for p in (ROOT / "evals").glob("*.json")}
         self.assertEqual(groups, {p.name for p in SOURCE.iterdir()})
-        self.assertGreaterEqual(len(groups), 2)
+        self.assertGreaterEqual(len(groups), 11)
         prompts = set()
         for name in sorted(groups):
             with self.subTest(skill=name):
@@ -85,6 +94,7 @@ class Collection(unittest.TestCase):
                     self.assertNotIn(case["prompt"], prompts)
                     prompts.add(case["prompt"])
                     self.assertEqual(case["files"], [])
+        self.assertGreaterEqual(len(prompts), 20)
 
     def test_links_and_json(self):
         for path in [ROOT / "README.md", *SOURCE.rglob("*.md")]:
