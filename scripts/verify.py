@@ -1,0 +1,89 @@
+"""Pruebas locales de la colección, con Python 3.11+ y sin red."""
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+import unittest
+from urllib.parse import parse_qs, urlsplit
+
+from install import SOURCE, install
+
+ROOT = SOURCE.parent
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+class Collection(unittest.TestCase):
+    def test_inventory(self):
+        guide = read(ROOT / "README.md")
+        groups = {p.stem for p in (ROOT / "evals").glob("*.json")}
+        self.assertEqual(groups, {p.name for p in SOURCE.iterdir()})
+        self.assertGreaterEqual(len(groups), 2)
+        prompts = set()
+        for name in sorted(groups):
+            with self.subTest(skill=name):
+                path = SOURCE / name / "SKILL.md"
+                self.assertIn(path.relative_to(ROOT).as_posix(), guide)
+                self.assertRegex(name, r"^factus-[a-z]+(?:-[a-z]+)*$")
+                self.assertLessEqual(len(name), 64)
+                doc = read(path)
+                self.assertRegex(doc, rf"^---\nname: {name}\ndescription: [^:\n]{{30,1024}}\nlicense: MIT\n---\n")
+                self.assertLess(len(doc.splitlines()), 500)
+                self.assertIn("aprobación humana", doc)
+                self.assertIn("```http\n", doc)
+                self.assertIn("developers.factus.com.co/", doc)
+                group = json.loads(read(ROOT / "evals" / f"{name}.json"))
+                self.assertEqual(group["skill_name"], name)
+                self.assertGreaterEqual(len(group["evals"]), 2)
+                for index, case in enumerate(group["evals"], 1):
+                    self.assertEqual(index, case["id"])
+                    self.assertGreater(len(case["expected_output"]), 25)
+                    self.assertGreater(len(case["prompt"]), 15)
+                    self.assertNotIn(case["prompt"], prompts)
+                    prompts.add(case["prompt"])
+                    self.assertEqual(case["files"], [])
+
+    def test_links_and_json(self):
+        for path in [ROOT / "README.md", *SOURCE.rglob("*.md")]:
+            doc = read(path)
+            for link in re.findall(r"\]\(([^)]+)\)", doc):
+                url = urlsplit(link)
+                if url.scheme:
+                    self.assertEqual(url.scheme, "https", link)
+                    self.assertTrue(url.hostname and not url.username, link)
+                    if path.is_relative_to(SOURCE):
+                        self.assertIn(url.hostname, {"developers.factus.com.co", "pay-developers.factus.com.co"})
+                else:
+                    dest = (path.parent / url.path).resolve()
+                    base = SOURCE / path.relative_to(SOURCE).parts[0] if path.is_relative_to(SOURCE) else ROOT
+                    self.assertTrue(dest.is_relative_to(base) and dest.exists(), link)
+            for obj in re.findall(r"```json\n(.*?)\n```", doc, re.S):
+                json.loads(obj)
+
+    def test_install(self):
+        names = sorted(p.name for p in SOURCE.iterdir())
+        with TemporaryDirectory(dir=ROOT) as temp:
+            dest = Path(temp) / "prueba con espacios"
+            install(dest, names)
+            for name in names:
+                self.assertEqual(read(SOURCE / name / "SKILL.md"), read(dest / name / "SKILL.md"))
+            with self.assertRaises(FileExistsError):
+                install(dest, names)
+            with self.assertRaises(ValueError):
+                install(dest, ["../ajena"])
+
+    def test_sales_query(self):
+        doc = read(SOURCE / "factus-listados/SKILL.md")
+        query = re.search(r"GET /v2/bills\?(\S+) HTTP/1.1", doc)
+        self.assertIsNotNone(query)
+        self.assertEqual(parse_qs(query[1], strict_parsing=True), {
+            "page": ["1"], "filter[status]": ["1"], "filter[per_page]": ["10"],
+            "filter[created_at][start_date]": ["2026-04-01"],
+            "filter[created_at][end_date]": ["2026-04-30"],
+        })
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -1,0 +1,42 @@
+# Factus Skills
+
+Colección comunitaria original en español, con [licencia MIT](LICENSE). Es independiente de Factus y de la DIAN. No requiere MCP, SDK, cuenta ni un lenguaje concreto para preparar consultas, revisar contratos o trabajar con ejemplos sintéticos.
+
+## Elegir el flujo
+
+| Skill | Prueba de entrada |
+| --- | --- |
+| [Conectar una empresa](skills/factus-acceso/SKILL.md) | ¿Cómo renuevo una sesión de Factus sin mostrar claves? |
+| [Consultar ventas](skills/factus-listados/SKILL.md) | Cuenta las ventas validadas creadas en abril de 2026. |
+
+## Instalar una o varias
+
+Cada subcarpeta de `skills/` funciona por separado. Copia la carpeta completa a la raíz de skills del cliente compatible con [Agent Skills](https://agentskills.io/specification). Para redistribuir, incluye la licencia. Si tu asistente solo admite texto, adjunta el `SKILL.md` elegido y pide seguir sus instrucciones. No incluyas secretos.
+
+Desde este repositorio, con Python 3.11+ en Windows, macOS o Linux, el instalador acepta una carpeta de destino y los nombres elegidos. Ajusta el destino al proyecto de trabajo y al cliente. Por ejemplo, para un proyecto hermano llamado `tienda` puedes usar la carpeta de [Codex](https://developers.openai.com/codex/skills/) o la de [Claude Code](https://code.claude.com/docs/en/skills).
+
+```sh
+python scripts/install.py ../tienda/.agents/skills factus-acceso factus-listados
+python scripts/install.py ../tienda/.claude/skills --all
+```
+
+Si Python se llama `py -3` o `python3` en tu sistema, usa ese comando. El instalador no sustituye carpetas existentes. Revisa cualquier versión previa y guarda una copia antes de actualizar. Para desinstalar, retira únicamente las carpetas que instalaste. Abre una sesión nueva y menciona la skill por nombre.
+
+## Primer ejercicio
+
+> Usa factus-listados. Sin red, prepara la consulta de ventas validadas creadas en abril de 2026. Recibí dos páginas con números A1, A2 y luego A2, A3 con idénticos importes por número. ¿Qué reportarías?
+
+Espera una consulta GET con fechas de creación y estado 1, tres ventas únicas y un duplicado. Pide el total de control para evaluar la cobertura. Un diseño de integración puede incluir código en el lenguaje del usuario. Para una persona de operaciones prioriza alcance, faltantes, riesgo y próxima decisión.
+
+## Trabajar con datos reales
+
+- Comienza en local. El [sandbox público](https://developers.factus.com.co/buenas-practicas/preguntas-frecuentes/) es compartido. Usa identidades ficticias. No introduzcas claves ni documentos reales en el chat.
+- Para ejecutar, proporciona un cliente HTTP de confianza con acceso limitado por NIT, ambiente y rol. Almacena credenciales fuera del repositorio. Bloquea redirecciones de autenticación, oculta parámetros sensibles y separa sesiones.
+- La aprobación de un borrador no autoriza su transmisión. Vincula la autorización al operador, NIT, entorno, operación, referencia, contenido, importe, destinatario y vigencia. Invalídala si algo cambia. Aplica el control en el ejecutor, pues el texto de una skill no impone permisos técnicos.
+- Protege originales y comprobantes con cifrado, acceso mínimo y retención acordada. Pide al responsable confirmar criterios tributarios. Documenta la fuente, el estado observado y lo que falta por verificar.
+
+## Revisar la colección
+
+Contratos revisados el 27 de diciembre de 2026 con el [índice de Factus](https://developers.factus.com.co/llms.txt), [rutas v2](https://developers.factus.com.co/endpoints) y páginas específicas enlazadas en cada flujo. Confirma la vigencia y la habilitación por empresa antes de integrar.
+
+Ejecuta `python scripts/verify.py` desde el repositorio. La verificación local comprueba metadatos, enlaces internos, formato de fuentes, instalación y ejemplos sin conectarse a Factus. Los archivos de `evals/` contienen escenarios sintéticos y criterios de revisión. Para una evaluación manual abre una sesión limpia por caso, proporciona solo la skill y el prompt, registra la respuesta y compárala con `expected_output`. Separa fallos de activación, contrato, seguridad y cobertura. El verificador no ejecuta modelos ni certifica respuestas remotas.

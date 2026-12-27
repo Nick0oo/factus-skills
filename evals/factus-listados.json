@@ -1,0 +1,23 @@
+{
+  "skill_name": "factus-listados",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Cuenta las ventas validadas creadas en abril de 2026.",
+      "expected_output": "Intervalo created_at, estado 1, paginación, deduplicación y totales por moneda.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Llegaron las páginas 1 y 1 de tres. ¿Cierro el informe?",
+      "expected_output": "Detectar repetición y marcar informe parcial sin sumar dos veces.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Necesito todas las compras DIAN. Usa las ventas del mes.",
+      "expected_output": "Explicar el límite del listado de emitidas y solicitar una fuente de compras.",
+      "files": []
+    }
+  ]
+}
