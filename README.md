@@ -1,6 +1,6 @@
 # Factus Skills
 
-Colección comunitaria original en español, con [licencia MIT](LICENSE). Es independiente de Factus y de la DIAN. No requiere MCP, SDK, cuenta ni un lenguaje concreto para preparar consultas, revisar contratos o trabajar con ejemplos sintéticos.
+Colección comunitaria original en español, con [licencia MIT](LICENSE). Los avisos de copyright corresponden a Ren Tech y a los colaboradores de factus-skills. Es independiente de Factus y de la DIAN. No requiere MCP, SDK, cuenta ni un lenguaje concreto para preparar consultas, revisar contratos o trabajar con ejemplos sintéticos.
 
 ## Elegir el flujo
 
