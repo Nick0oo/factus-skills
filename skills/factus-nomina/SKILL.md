@@ -6,7 +6,7 @@ license: MIT
 
 # Revisar nómina electrónica
 
-1. Verifica acceso específico a nómina, empresa, paquete activo incluso en pruebas y ambiente privado para datos reales. Trabaja con alias. Mantén cuentas bancarias, salarios individuales, identificaciones y novedades fuera de conversaciones y trazas.
+1. Verifica acceso específico a nómina, empresa, paquete activo incluso en pruebas y ambiente privado para datos reales. Trabaja con alias. Mantén cuentas bancarias, salarios individuales, identificaciones y novedades fuera de conversaciones y trazas. Si ofrecen datos personales, rechaza recibirlos y propone una revisión local con alias. Aclara que solo se pueden compartir agregados autorizados cuando sean necesarios.
 2. Identifica periodo, empleado y liquidación aprobada en el sistema de origen. Consulta `GET /v2/payrolls` por `filter[number]` y `page` si conoces el número. Para otros casos hay filtros de identificación y nombres que requieren proteger la URL. Contrasta el periodo en los registros obtenidos. No asumas un filtro por referencia.
 3. Prepara `POST /v2/payrolls` con `reference_code` por liquidación. Cuando corresponda, selecciona `numbering_range_id` entero de nómina. Verifica `settlement_period` con `month` entero de 1 a 12, `year` entero y `payroll_period_code` de tabla. Omite el campo retirado `pay_period_half`.
 4. Valida `worker`, fechas de ingreso y retiro, contrato, salario y días trabajados. Revisa `payment.payment_dates` y `payment.payment_method_code`. Calcula devengos de `accruals` menos deducciones de `deductions` con decimal exacto. En la revisión local muestra neto calculado, neto declarado y diferencia sin inferir porcentajes legales. Ante cualquier descuadre individual o agregado, separa las filas y bloquea esas emisiones.

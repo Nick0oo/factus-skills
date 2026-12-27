@@ -20,7 +20,7 @@ Accept: application/json
 4. Deduplica por empresa y CUFE, o número completo si falta el CUFE. Si una misma clave tiene importes diferentes, aparta ambas versiones para revisión. Lee `GET /v2/bills/{number}` para resolver discrepancias. Suma con decimal exacto por estado y moneda, dejando notas aparte.
 5. Comparte el presupuesto de 80 peticiones/minuto por usuario entre trabajos. Ante 429 respeta `Retry-After` y limita reintentos de lectura.
 
-Devuelve criterio de fecha, páginas obtenidas/esperadas, documentos únicos, repetidos, diferencias y totales. Si piden una copia usa `GET /v2/bills/{number}/download-pdf` o `GET /v2/bills/{number}/download-xml/` con destino privado aprobado.
+Devuelve criterio de fecha, páginas obtenidas/esperadas, total de documentos únicos, repetidos y diferencias. En los conteos desglosa los documentos únicos por moneda. Incluye importes por moneda solo si se solicitan y hay autorización. Si piden una copia usa `GET /v2/bills/{number}/download-pdf` o `GET /v2/bills/{number}/download-xml/` con destino privado aprobado.
 
 ## Límites de ejecución
 
