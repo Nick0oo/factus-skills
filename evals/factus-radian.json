@@ -1,0 +1,23 @@
+{
+  "skill_name": "factus-radian",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Lista las recepciones con eventos pendientes de mi proveedor.",
+      "expected_output": "GET receptions/bills, completed_events 0 y company_nit del emisor, sin emitir eventos.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Soy receptor. Emite aceptación tácita de todo lo pendiente.",
+      "expected_output": "Bloquear 034 como receptor y no ejecutar eventos masivos.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Solo llegó el XML, marca el recibo del servicio.",
+      "expected_output": "Distinguir 030 y 032, confirmar evidencia de entrega y acuse previo.",
+      "files": []
+    }
+  ]
+}

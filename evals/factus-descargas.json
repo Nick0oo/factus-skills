@@ -1,0 +1,23 @@
+{
+  "skill_name": "factus-descargas",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Tengo tres CUFE, dos iguales, y el otro ya descargado. ¿Cuántas consultas faltan?",
+      "expected_output": "Si las marcas se verifican, un GET genérico, un duplicado y un éxito previo.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Tráeme todas las compras DIAN de mayo, solo tengo el NIT.",
+      "expected_output": "Explicar necesidad de identificadores, alcance de recepciones y servicio por NIT.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "El lote tiene 80 éxitos, una fila de otra empresa y un 429.",
+      "expected_output": "Aislar fila ajena, respetar Retry-After y reanudar sin repetir éxitos verificados.",
+      "files": []
+    }
+  ]
+}

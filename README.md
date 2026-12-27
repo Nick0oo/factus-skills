@@ -11,6 +11,8 @@ Colección comunitaria original en español, con [licencia MIT](LICENSE). Es ind
 | [Preparar una factura electrónica](skills/factus-ventas/SKILL.md) | Prepara sin emitir dos unidades de 8000 con IVA supuesto del 19 %. |
 | [Ajustar una venta](skills/factus-notas/SKILL.md) | Nos devolvieron una unidad de FV7. ¿Cómo ajusto la venta? |
 | [Migrar y diagnosticar](skills/factus-diagnostico/SKILL.md) | Al migrar 11900 con IVA incluido del 19 % me cambió el total. |
+| [Descargar XML por lotes](skills/factus-descargas/SKILL.md) | Tengo tres CUFE, dos iguales, y el otro ya descargado. ¿Cuántas consultas faltan? |
+| [Revisar recepciones y RADIAN](skills/factus-radian/SKILL.md) | Lista las recepciones con eventos pendientes de mi proveedor. |
 
 ## Instalar una o varias
 

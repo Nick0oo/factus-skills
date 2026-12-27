@@ -3,6 +3,7 @@ import json
 from decimal import Decimal
 from pathlib import Path
 import re
+import runpy
 from tempfile import TemporaryDirectory
 import unittest
 from urllib.parse import parse_qs, urlsplit
@@ -24,6 +25,20 @@ def amount(value):
 
 
 class Collection(unittest.TestCase):
+    def test_resume(self):
+        plan = runpy.run_path(str(SOURCE / "factus-descargas/scripts/plan.py"))["plan"]
+        scope = ("sandbox", "Alfa")
+        other = ("sandbox", "Beta")
+        rows = [(scope, value) for value in ("a"*96, "A"*96, "b"*96, "../", "")]
+        rows.extend([(other, "c"*96), (("prod", "Alfa"), "c"*96)])
+        verified = {(scope, "b"*96), (other, "a"*96)}
+        routes, counts = plan(scope, rows, verified)
+        self.assertEqual(routes, [f"/v2/documents/{'a'*96}/download-xml"])
+        self.assertEqual(counts, {"duplicados": 1, "inválidos": 2, "verificados": 1,
+                                  "pendientes": 1, "otra_empresa_o_ambiente": 2})
+        verified.add((scope, "a"*96))
+        self.assertEqual(plan(scope, rows, verified)[0], [])
+
     def test_invoice(self):
         invoice = json.loads(read(SOURCE / "factus-ventas/references/venta.json"))
         self.assertIs(invoice["send_email"], False)
