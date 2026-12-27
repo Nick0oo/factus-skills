@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "goal": "Ayudar a desarrolladores y equipos operativos a integrar y usar Factus con skills comunitarias en español, sin depender de otro producto",
+  "firstFlow": "Instalar la skill de consulta de ventas y preparar sin red una consulta de un periodo con sus páginas, duplicados y faltantes explicados",
+  "architecture": "Colección de skills autónomas, una carpeta por flujo, con evaluaciones sintéticas, instalador por copia y ejemplo de referencia en Rust",
+  "rationale": "Cada flujo se instala y revisa por separado y sirve en cualquier asistente compatible con Agent Skills o que acepte texto",
+  "stack": [
+    "Agent Skills en Markdown",
+    "Python 3.11+",
+    "Rust 1.100.1 para el ejemplo"
+  ],
+  "data": "Solo ejemplos y evaluaciones sintéticos versionados en el repositorio. La colección no guarda datos de usuarios",
+  "access": "Contenido abierto con licencia MIT. Las credenciales y el control de permisos corresponden al ejecutor que elija cada usuario",
+  "deployment": "Copia local a la carpeta de skills del asistente. CI definida en GitHub Actions. La publicación requiere autorización aparte",
+  "checks": [
+    {
+      "criterion": "Cada skill se instala sola, conserva su contenido y no reemplaza una carpeta existente",
+      "method": "python scripts/verify.py, prueba de instalación en una carpeta temporal"
+    },
+    {
+      "criterion": "Los metadatos, enlaces internos, JSON e importes de los ejemplos son coherentes",
+      "method": "python scripts/verify.py sin red"
+    },
+    {
+      "criterion": "Las skills separan preparar de transmitir y piden aprobación humana antes de emitir",
+      "method": "Evaluación manual en sesión limpia de los casos de evals contra expected_output"
+    },
+    {
+      "criterion": "El ejemplo de referencia en Rust compila y pasa los controles estrictos",
+      "method": "python scripts/quality.py con dependencias ya descargadas"
+    }
+  ],
+  "approved": true
+}
