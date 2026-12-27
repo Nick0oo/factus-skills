@@ -1,0 +1,28 @@
+{
+  "reference_code": "DEMO-NC-7",
+  "correction_concept_code": "1",
+  "customization_id": "20",
+  "bill_number": "FV7",
+  "customer": {
+    "identification_document_code": "13",
+    "identification": "22222222222",
+    "legal_organization_code": "2",
+    "names": "Consumidor Final"
+  },
+  "items": [
+    {
+      "code_reference": "CUAD-01",
+      "name": "Cuaderno cuadriculado",
+      "note": "Devolución de uno de los tres cuadernos de FV7",
+      "quantity": "1.00",
+      "price": "3000.00",
+      "discount_rate": "0.00",
+      "unit_measure_code": "94",
+      "standard_code": "999",
+      "taxes": [{"code": "01", "rate": "19.00"}]
+    }
+  ],
+  "payment_details": [
+    {"payment_form": "1", "payment_method_code": "10", "amount": "3570.00"}
+  ]
+}

@@ -90,6 +90,45 @@ class Collection(unittest.TestCase):
         self.assertRegex(instructions, r"(?i)borrador[^\n]*`payment_details\[\]\.amount`")
         self.assertIn("aprobación humana", instructions)
 
+    def test_credit_note_with_reference(self):
+        skill = SOURCE / "factus-notas"
+        doc = read(skill / "SKILL.md")
+        example = "references/credito-con-referencia.json"
+        note = json.loads(read(skill / example))
+        self.assertIn(f"]({example})", doc)
+        self.assertEqual(note["customization_id"], "20")
+        self.assertEqual(note["correction_concept_code"], "1")
+        self.assertEqual(note["bill_number"], "FV7")
+        self.assertNotIn("billing_period", note)
+        self.assertEqual(note["reference_code"], "DEMO-NC-7")
+        query = re.search(r"GET /v2/credit-notes\?(\S+) HTTP/1.1", doc)
+        self.assertIsNotNone(query)
+        self.assertEqual(parse_qs(query[1], strict_parsing=True),
+                         {"filter[reference_code]": [note["reference_code"]]})
+        customer = note["customer"]
+        self.assertEqual(customer["identification_document_code"], "13")
+        self.assertEqual(customer["identification"], "22222222222")
+        self.assertEqual(customer["legal_organization_code"], "2")
+        self.assertEqual(customer["names"], "Consumidor Final")
+        item, = note["items"]
+        tax, = item["taxes"]
+        payment, = note["payment_details"]
+        for key in ("code_reference", "name", "note"):
+            self.assertIsInstance(item[key], str)
+            self.assertTrue(item[key].strip())
+        self.assertEqual(item["unit_measure_code"], "94")
+        self.assertEqual(item["standard_code"], "999")
+        self.assertEqual(amount(item["quantity"]), 1)
+        self.assertEqual(amount(item["discount_rate"]), 0)
+        self.assertNotIn("discount_amount", item)
+        self.assertEqual(tax["code"], "01")
+        base = amount(item["quantity"]) * amount(item["price"])
+        vat = base * amount(tax["rate"]) / 100
+        self.assertEqual((base, vat, base + vat), (3000, 570, 3570))
+        self.assertEqual(payment["payment_form"], "1")
+        self.assertEqual(payment["payment_method_code"], "10")
+        self.assertEqual(amount(payment["amount"]), base + vat)
+
     def test_invoice(self):
         invoice = json.loads(read(SOURCE / "factus-ventas/references/venta.json"))
         self.assertIs(invoice["send_email"], False)

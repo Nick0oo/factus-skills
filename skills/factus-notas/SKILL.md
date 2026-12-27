@@ -15,8 +15,21 @@ license: MIT
 | Crédito | `/v2/credit-notes/validate` | `20` | `22` |
 | Débito | `/v2/debit-notes/validate` | `30` | `32` |
 
-4. Solo en las modalidades sin referencia omite `bill_number` y aporta `billing_period` con fechas y horas de inicio y fin. Para cada nota asigna `reference_code` propia, `correction_concept_code`, `customer`, `items` con precios netos, impuestos y `payment_details`. Verifica rango y cuadra el ajuste con decimales exactos. Ejemplo de control para una devolución parcial de 3000.00 netos y 570.00 de impuesto supuesto, reducción de 3570.00.
-5. Muestra tipo, `customization_id`, `bill_number` o `billing_period`, motivo y saldo antes y después. Si faltan datos, detente. Pide aprobación humana del ajuste antes de transmitir a DIAN. Después de un timeout consulta el recurso correspondiente por referencia. Nunca cambies la referencia para forzar una nota. Reintenta solo si no se encontró registro, con idéntico cuerpo y autorización. Detén pendientes o diferencias.
+4. Solo en las modalidades sin referencia omite `bill_number` y aporta `billing_period` con fechas y horas de inicio y fin. Para cada nota asigna `reference_code` propia, `correction_concept_code`, `customer`, `items` con precios netos, impuestos y `payment_details`. Verifica rango y cuadra el ajuste con decimales exactos.
+
+## Crédito con referencia paso a paso
+
+Abre el [cuerpo JSON completo](references/credito-con-referencia.json) para preparar un borrador de `POST /v2/credit-notes/validate`. Es un ejercicio local. FV7 es ficticia y los datos de [consumidor final](https://developers.factus.com.co/facturas/ejemplos/estandar-consumidor-final/) solo corresponden a una venta registrada así.
+
+1. Supón que FV7 contiene tres cuadernos iguales sin ajustes previos y devuelven uno. Según las [tablas de Factus](https://developers.factus.com.co/tablas-de-referencia/tablas/), usa `customization_id` "20" con `bill_number` y sin `billing_period`, y `correction_concept_code` "1" para devolución parcial. Sustituye FV7 por el número verificado, copia el cliente de la venta y revisa el motivo. El ejemplo supone un único rango activo de notas crédito. Si hay varios, incluye el entero `numbering_range_id` del rango elegido.
+2. Sustituye el artículo, la nota de línea, la cantidad devuelta, la unidad, el estándar, el precio unitario sin impuestos ni descuentos, los descuentos y los impuestos según la factura. Aquí la base es 1 × 3000.00 sin descuento. El IVA supuesto del 19 % suma 570.00. El ajuste es 3570.00 COP y el valor de la venta tras el ajuste pasa de 10710.00 a 7140.00 COP. Comprueba aparte el saldo por cobrar y cualquier devolución de dinero.
+3. Adapta `payment_details` a los medios acordados. Aquí es de contado ("1") en efectivo ("10"). Suma los `amount` y exige que coincidan con el ajuste. Si es a crédito, verifica la fecha de vencimiento en los [campos de la nota](https://developers.factus.com.co/notas-credito/descripcion-de-campos/).
+
+## Aprobar y conciliar antes de reintentar
+
+Reserva una `reference_code` propia y estable por operación en la empresa y ambiente elegidos. Sustituye DEMO-NC-7 también en la consulta. Bloquea envíos concurrentes y guarda el cuerpo aprobado. Muestra empresa, ambiente, tipo, `customization_id`, factura o periodo, referencia, motivo, importe y saldos antes y después. Si faltan datos, detente. Exige aprobación humana específica para transmitir a la DIAN y renueva la autorización si cambia el borrador.
+
+Si se pierde la respuesta, consulta por la misma referencia. Factus puede devolver una nota existente al repetirla. Comprueba factura, cliente, detalle, total y estado antes de aceptar el resultado.
 
 ```http
 GET /v2/credit-notes?filter%5Breference_code%5D=DEMO-NC-7 HTTP/1.1
@@ -24,6 +37,8 @@ Host: api-sandbox.factus.com.co
 Authorization: Bearer <token>
 Accept: application/json
 ```
+
+Si la nota coincide y está validada, recupera el resultado sin reenviar. Ante un pendiente, un 409, diferencias o una consulta inconclusa, detente e investiga sin borrar. Solo si confirmas la ausencia y la autorización sigue vigente, permite un reintento limitado con idénticos cuerpo y referencia. Nunca cambies la referencia para forzar otra emisión.
 
 Para débito usa `/v2/debit-notes`. Conserva número de nota, CUDE, estado y relación con la factura. Para una copia consulta el número de la **nota** en `GET /v2/{recurso}/{number}/download-xml` o el sufijo `download-pdf`.
 

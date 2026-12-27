@@ -11,7 +11,7 @@ Colección comunitaria original en español, con [licencia MIT](LICENSE). Los av
 | [Preparar una factura electrónica](skills/factus-ventas/SKILL.md) | Prepara sin emitir dos unidades de 8000 con IVA supuesto del 19 %. |
 | [Ajustar una venta](skills/factus-notas/SKILL.md) | Nos devolvieron una unidad de FV7. ¿Cómo ajusto la venta? |
 | [Migrar y diagnosticar](skills/factus-diagnostico/SKILL.md) | Al migrar 11900 con IVA incluido del 19 % me cambió el total. |
-| [Descargar XML por lotes](skills/factus-descargas/SKILL.md) | Tengo tres CUFE, dos iguales, y el otro ya descargado. ¿Cuántas consultas faltan? |
+| [Descargar XML individual o por lotes](skills/factus-descargas/SKILL.md) | Tengo tres CUFE, dos iguales, y el otro ya descargado. ¿Cuántas consultas faltan? |
 | [Revisar recepciones y RADIAN](skills/factus-radian/SKILL.md) | Lista las recepciones con eventos pendientes de mi proveedor. |
 | [Emitir o ajustar documentos soporte](skills/factus-soporte/SKILL.md) | Prepara un soporte semanal por dos servicios de días anteriores. |
 | [Revisar nómina electrónica](skills/factus-nomina/SKILL.md) | Revisa una nómina sintética con devengos 1500, deducciones 200 y neto 1299. |
@@ -25,7 +25,7 @@ Cada subcarpeta de `skills/` funciona por separado. Copia la carpeta completa a 
 Desde este repositorio, con Python 3.11+ en Windows, macOS o Linux, el instalador acepta una carpeta de destino y los nombres elegidos. Ajusta el destino al proyecto de trabajo y al cliente. Por ejemplo, para un proyecto hermano llamado `tienda` puedes usar la carpeta de [Codex](https://developers.openai.com/codex/skills/) o la de [Claude Code](https://code.claude.com/docs/en/skills).
 
 ```sh
-python scripts/install.py ../tienda/.agents/skills factus-acceso factus-listados
+python scripts/install.py ../tienda/.agents/skills factus-acceso factus-listados factus-notas
 python scripts/install.py ../tienda/.claude/skills --all
 ```
 
@@ -36,6 +36,8 @@ Si Python se llama `py -3` o `python3` en tu sistema, usa ese comando. Elige una
 > Usa factus-listados. Sin red, prepara la consulta de ventas validadas creadas en abril de 2026. Recibí dos páginas con números A1, A2 y luego A2, A3 con idénticos importes por número. ¿Qué reportarías?
 
 Espera una consulta GET con fechas de creación y estado 1, tres ventas únicas y un duplicado. Pide el total de control para evaluar la cobertura. Un diseño de integración puede incluir código en el lenguaje del usuario. Para una persona de operaciones prioriza alcance, faltantes, riesgo y próxima decisión.
+
+Para comprobar la instalación de notas, abre una sesión en `tienda` y pide «Usa $factus-notas. Sin red ni envíos, abre el ejemplo de crédito con referencia y comprueba el ajuste de FV7». Debe encontrar el [JSON completo](skills/factus-notas/references/credito-con-referencia.json) y calcular una reducción de 3570.00 COP. Si solo puedes adjuntar texto, incluye también el JSON. Si falta el ejemplo, comprueba que `references/` esté junto a `SKILL.md` dentro de `factus-notas/`.
 
 ## Trabajar con datos reales
 
