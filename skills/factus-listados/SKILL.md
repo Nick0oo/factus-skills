@@ -22,6 +22,16 @@ Accept: application/json
 
 Devuelve criterio de fecha, páginas obtenidas/esperadas, total de documentos únicos, repetidos y diferencias. En los conteos desglosa los documentos únicos por moneda. Incluye importes por moneda solo si se solicitan y hay autorización. Si piden una copia usa `GET /v2/bills/{number}/download-pdf` o `GET /v2/bills/{number}/download-xml/` con destino privado aprobado.
 
+## Si no aparecen ventas
+
+Una página inexistente puede venir vacía. Comprueba el estado HTTP, el resultado de la operación y la estructura antes de contar. Si falla la lectura o el procesamiento, faltan filas en el cliente respecto de la respuesta o falta paginación, informa «resultado indeterminado». Nunca conviertas una excepción en una lista vacía.
+
+- Con página 1 confirmada, lista vacía y total 0, informa «sin coincidencias para estos filtros». Una referencia aleatoria sirve como control negativo. No demuestra que no existan ventas ni que el filtro seleccione bien una venta conocida.
+- Con total positivo y página vacía, revisa la última página y vuelve a la primera con los mismos filtros. Si persiste la discrepancia, deja el informe parcial.
+- Para aislar el filtro usa una venta sintética propia ya conocida en un entorno autorizado. Mantén su `filter[reference_code]` exacto y `page=1`. Compara primero con la referencia sola, luego añade el estado y después el intervalo de creación, un cambio por vez. Verifica la coincidencia localmente. Si no tienes un control propio, reproduce el caso sin red. No quites la referencia para explorar datos de terceros ni emitas una venta de prueba.
+
+El [diagnóstico local](scripts/diagnostico.py) recibe solo conteos y metadatos de una página, antes de deduplicar. Usa `ok=False` ante errores HTTP, del servicio o del cliente. Usa `None` para datos desconocidos. No registres cuerpos, URLs ni identificadores.
+
 ## Límites de ejecución
 
 Empieza con un borrador. Verifica permisos, NIT y ambiente antes de consultar. Usa HTTPS en `api-sandbox.factus.com.co` con datos sintéticos. Producción solo por petición expresa en `api.factus.com.co`. Para /v2 usa OAuth de Factus. Envía `Accept: application/json` y `Authorization: Bearer <token>` en recursos protegidos, y `Content-Type: application/json` para cuerpos JSON. Codifica parámetros y segmentos por separado.

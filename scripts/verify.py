@@ -182,6 +182,32 @@ class Collection(unittest.TestCase):
                     install(dest / "subdirectorio", [names[0]])
             self.assertFalse((dest / "subdirectorio").exists())
 
+    def test_payroll_range_page(self):
+        doc = read(SOURCE / "factus-rangos/SKILL.md")
+        query, = re.findall(r"`GET /v2/numbering-ranges/payrolls\?([^`]+)`", doc)
+        self.assertEqual(parse_qs(query, keep_blank_values=True, strict_parsing=True), {
+            "page": ["2"], "filter[is_enabled]": ["true"],
+        })
+
+    def test_sales_page_diagnosis(self):
+        diagnose = runpy.run_path(SOURCE / "factus-listados/scripts/diagnostico.py")["diagnostico"]
+        empty = dict(ok=True, solicitada=1, recibida=1, total=0, filas=0, procesadas=0)
+        cases = [
+            ({}, "sin coincidencias para estos filtros"),
+            (dict(total=1, filas=1, procesadas=1), "con filas"),
+            (dict(solicitada=2, recibida=2, total=1), "revisar paginación"),
+            (dict(total=1), "revisar paginación"),
+            (dict(ok=False), "indeterminado"),
+            (dict(total=1, filas=1), "indeterminado"),
+            (dict(filas=None), "indeterminado"),
+            (dict(total=None), "indeterminado"),
+            (dict(recibida=2), "indeterminado"),
+            (dict(total=False), "indeterminado"),
+        ]
+        for changes, expected in cases:
+            with self.subTest(changes=changes):
+                self.assertEqual(diagnose(**(empty | changes)), expected)
+
     def test_sales_query(self):
         doc = read(SOURCE / "factus-listados/SKILL.md")
         query = re.search(r"GET /v2/bills\?(\S+) HTTP/1.1", doc)

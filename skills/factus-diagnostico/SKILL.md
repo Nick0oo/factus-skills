@@ -27,6 +27,7 @@ Accept: application/json
 
 | Señal | Acción |
 | --- | --- |
+| Listado vacío | Verifica éxito, estructura, página solicitada y recibida, total y filas antes y después de procesar. Un error de procesamiento deja el resultado indeterminado. Cero coincidencias en la primera página con total cero solo describe la consulta. Contrasta un filtro a la vez con un registro sintético propio, sin ampliar el acceso. |
 | 400 o 422 | Aísla formato o campo inválido y corrige antes de solicitar otra aprobación. |
 | 401 | Comprueba origen y renueva una sola vez en la sesión correcta. |
 | 402 o 403 | Comprueba suscripción o permisos. No pruebes credenciales de otro NIT. |

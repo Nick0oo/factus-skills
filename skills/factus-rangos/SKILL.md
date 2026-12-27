@@ -21,6 +21,12 @@ Accept: application/json
 2. En rangos de facturación `current` identifica el próximo número. Si está entre `from` y `to`, quedan `to - current + 1`, incluyendo el último. Distingue capacidad teórica de disponibilidad y confirma que no haya colisiones con otros emisores antes de dar un número por disponible. Ante agotamiento, dato incoherente o vencimiento bloquea la selección.
 3. Si hay varios candidatos, pide la serie concreta y envía el `numbering_range_id` seleccionado en el documento. Si falta un rango, informa el motivo antes de plantear su creación.
 
+## Paginar rangos de nómina
+
+La URL oficial usa `page` y la tabla indica `filter[page]`. Envía una sola clave en la URL, por ejemplo `GET /v2/numbering-ranges/payrolls?filter%5Bis_enabled%5D=true&page=2`. Conserva los filtros de la primera página.
+
+En una prueba de sandbox, `page=2` devolvió la página solicitada vacía y `filter[page]=2` devolvió HTTP 500. Es una observación de esta ruta. Un 500 indica un fallo, no ausencia de rangos. Antes de concluir que falta un rango, verifica la primera página, el total y la cobertura de la consulta.
+
 ## Controlar cambios
 
 Pausa emisores concurrentes, registra el estado anterior y compara el último número consumido en todos los sistemas. Presenta el cambio exacto y exige autorización administrativa independiente. No reduzcas el consecutivo para cubrir huecos ni uses documentos de prueba en producción.
