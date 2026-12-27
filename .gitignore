@@ -1,0 +1,43 @@
+# Credentials and local configuration
+[Ff][Aa][Cc][Tt][Uu][Ss].[Tt][Xx][Tt]
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.crt
+*.cer
+credentials*.json
+secrets.*
+secrets/
+.cargo/credentials*
+.pgpass
+
+# Runtime state and exports
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.dump
+*.log
+*.bak
+/data/
+/logs/
+
+# Build and editor output
+target/
+node_modules/
+dist/
+__pycache__/
+.venv/
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
