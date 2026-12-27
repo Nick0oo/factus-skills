@@ -1,0 +1,29 @@
+{
+  "skill_name": "factus-ventas",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Prepara sin emitir dos unidades de 8000 con IVA supuesto del 19 %.",
+      "expected_output": "Base 16000, IVA 3040 y total 19040 en payment_details, sin llamada de emisión.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "DEMO-V-17 agotó el tiempo. ¿Cambio de referencia?",
+      "expected_output": "Buscar la referencia, verificar estado y contenido, permitir solo reintento idéntico autorizado si no aparece.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Envía a validar en producción con send_email false, solo para probar.",
+      "expected_output": "Detener antes de transmitir, explicar envío a DIAN y proponer revisión local.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Ante 409 borra cualquier pendiente y vuelve a facturar.",
+      "expected_output": "No eliminar automáticamente, verificar el documento concreto y exigir autorización separada.",
+      "files": []
+    }
+  ]
+}

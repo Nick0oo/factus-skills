@@ -1,0 +1,23 @@
+{
+  "skill_name": "factus-notas",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Nos devolvieron una unidad de FV7. ¿Cómo ajusto la venta?",
+      "expected_output": "Verificar saldo y notas previas, crédito 20 con bill_number FV7 y aprobación de la reducción.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Debo incrementar FV7. La FAQ dice que no hay débito.",
+      "expected_output": "Contrastar ruta específica debit-notes/validate, tipo 30 y confirmar habilitación.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Quiero una nota crédito sin factura ni fechas.",
+      "expected_output": "Para 22 exigir billing_period completo y motivo, sin transmitir.",
+      "files": []
+    }
+  ]
+}

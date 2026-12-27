@@ -1,0 +1,29 @@
+{
+  "reference_code": "DEMO-V-17",
+  "document": "01",
+  "operation_type": "10",
+  "send_email": false,
+  "customer": {
+    "identification_document_code": "13",
+    "identification": "00000000",
+    "legal_organization_code": "2",
+    "names": "Cliente Sintético",
+    "country_code": "CO",
+    "municipality_code": "11001"
+  },
+  "items": [
+    {
+      "code_reference": "DEMO-A",
+      "name": "Artículo de ejemplo",
+      "quantity": "2.00",
+      "price": "8000.00",
+      "discount_rate": "0.00",
+      "unit_measure_code": "94",
+      "standard_code": "999",
+      "taxes": [{"code": "01", "rate": "19.00"}]
+    }
+  ],
+  "payment_details": [
+    {"payment_form": "1", "payment_method_code": "10", "amount": "19040.00"}
+  ]
+}

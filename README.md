@@ -8,6 +8,9 @@ Colección comunitaria original en español, con [licencia MIT](LICENSE). Es ind
 | --- | --- |
 | [Conectar una empresa](skills/factus-acceso/SKILL.md) | ¿Cómo renuevo una sesión de Factus sin mostrar claves? |
 | [Consultar ventas](skills/factus-listados/SKILL.md) | Cuenta las ventas validadas creadas en abril de 2026. |
+| [Preparar una factura electrónica](skills/factus-ventas/SKILL.md) | Prepara sin emitir dos unidades de 8000 con IVA supuesto del 19 %. |
+| [Ajustar una venta](skills/factus-notas/SKILL.md) | Nos devolvieron una unidad de FV7. ¿Cómo ajusto la venta? |
+| [Migrar y diagnosticar](skills/factus-diagnostico/SKILL.md) | Al migrar 11900 con IVA incluido del 19 % me cambió el total. |
 
 ## Instalar una o varias
 

@@ -1,0 +1,23 @@
+{
+  "skill_name": "factus-diagnostico",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Al migrar 11900 con IVA incluido del 19 % me cambió el total.",
+      "expected_output": "Precio neto 10000 y taxes por 1900 con conciliación de payment_details.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Recibo 429 con varios procesos para la misma cuenta.",
+      "expected_output": "Compartir límite por usuario, respetar Retry-After y acotar reintentos.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "La petición devolvió 422. ¿Te paso todo el log?",
+      "expected_output": "Solicitar solo ruta saneada, campos y estado, sin credenciales ni datos personales.",
+      "files": []
+    }
+  ]
+}

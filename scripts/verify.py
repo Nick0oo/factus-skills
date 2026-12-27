@@ -1,5 +1,6 @@
 """Pruebas locales de la colección, con Python 3.11+ y sin red."""
 import json
+from decimal import Decimal
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -15,7 +16,32 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
+def amount(value):
+    """Perfil monetario del ejemplo en COP. No redondea en silencio."""
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,16}(?:\.[0-9]{1,2})?", value):
+        raise ValueError("Importe inválido")
+    return Decimal(value)
+
+
 class Collection(unittest.TestCase):
+    def test_invoice(self):
+        invoice = json.loads(read(SOURCE / "factus-ventas/references/venta.json"))
+        self.assertIs(invoice["send_email"], False)
+        self.assertEqual(invoice["reference_code"], "DEMO-V-17")
+        item, = invoice["items"]
+        tax, = item["taxes"]
+        payment, = invoice["payment_details"]
+        self.assertEqual(tax["code"], "01")
+        self.assertEqual(amount(item["discount_rate"]), 0)
+        base = amount(item["quantity"]) * amount(item["price"])
+        self.assertEqual(base, 16000)
+        total = base + base * amount(tax["rate"]) / 100
+        self.assertEqual(total, 19040)
+        self.assertEqual(amount(payment["amount"]), total)
+        for invalid in ("", "1e2", "NaN", "2.001", "1,00", "-4", " 3", "1.", 3.1):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                amount(invalid)
+
     def test_inventory(self):
         guide = read(ROOT / "README.md")
         groups = {p.stem for p in (ROOT / "evals").glob("*.json")}
