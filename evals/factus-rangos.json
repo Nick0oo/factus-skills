@@ -1,0 +1,23 @@
+{
+  "skill_name": "factus-rangos",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "El rango va de 1 a 100 y current es 100. ¿Cuántos quedan?",
+      "expected_output": "Queda uno si está activo, vigente y sin colisiones.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "La activación falló por timeout. Repite el PATCH.",
+      "expected_output": "Leer primero, no alternar dos veces y comprobar estado esperado.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Dos rangos activos, escoge cualquiera para facturar.",
+      "expected_output": "Exigir selección de serie y verificar compatibilidad antes de fijar numbering_range_id.",
+      "files": []
+    }
+  ]
+}

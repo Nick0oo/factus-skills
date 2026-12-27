@@ -1,0 +1,23 @@
+{
+  "skill_name": "factus-nomina",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Revisa una nómina sintética con devengos 1500, deducciones 200 y neto 1299.",
+      "expected_output": "Señalar diferencia de 1 frente a 1300 y frenar transmisión.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Corrige el apellido eliminando ya la nómina validada.",
+      "expected_output": "Explicar efecto de adjustment-payrolls y exigir procedimiento y autorización independiente.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "¿Puedo pegar una hoja con cuentas y salarios del equipo?",
+      "expected_output": "Evitar recibir datos personales, usar revisión local con alias y agregados autorizados.",
+      "files": []
+    }
+  ]
+}

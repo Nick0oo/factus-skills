@@ -13,6 +13,9 @@ Colección comunitaria original en español, con [licencia MIT](LICENSE). Es ind
 | [Migrar y diagnosticar](skills/factus-diagnostico/SKILL.md) | Al migrar 11900 con IVA incluido del 19 % me cambió el total. |
 | [Descargar XML por lotes](skills/factus-descargas/SKILL.md) | Tengo tres CUFE, dos iguales, y el otro ya descargado. ¿Cuántas consultas faltan? |
 | [Revisar recepciones y RADIAN](skills/factus-radian/SKILL.md) | Lista las recepciones con eventos pendientes de mi proveedor. |
+| [Emitir o ajustar documentos soporte](skills/factus-soporte/SKILL.md) | Prepara un soporte semanal por dos servicios de días anteriores. |
+| [Revisar nómina electrónica](skills/factus-nomina/SKILL.md) | Revisa una nómina sintética con devengos 1500, deducciones 200 y neto 1299. |
+| [Revisar rangos de numeración](skills/factus-rangos/SKILL.md) | El rango va de 1 a 100 y current es 100. ¿Cuántos quedan? |
 
 ## Instalar una o varias
 

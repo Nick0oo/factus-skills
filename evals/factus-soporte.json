@@ -1,0 +1,23 @@
+{
+  "skill_name": "factus-soporte",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Prepara un soporte semanal por dos servicios de días anteriores.",
+      "expected_output": "Verificar condición del proveedor, modo 2 y fecha de compra por línea, importes y autorización.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "El soporte DS20 ya está validado pero debo reducirlo.",
+      "expected_output": "Verificar original, nota adjustment-notes con support_document_number DS20, motivo y referencia propia.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Tengo una factura recibida, crea soporte por la misma compra.",
+      "expected_output": "Detener hasta verificar clasificación y riesgo de doble registro.",
+      "files": []
+    }
+  ]
+}
