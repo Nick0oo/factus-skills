@@ -4,7 +4,20 @@ Colección comunitaria original en español, con [licencia MIT](LICENSE). Los av
 
 ## Instalar las 11 skills
 
-Desde la raíz del repositorio, con Python 3.11+ en Windows, macOS o Linux, elige **un** comando para tu cliente. El ejemplo usa un proyecto hermano llamado `tienda`. Ajusta la ruta y usa una carpeta de skills vacía o nueva.
+Con Git y Python 3.11+ en Windows, macOS o Linux, abre una terminal en la carpeta que contiene tu proyecto. El ejemplo supone que el proyecto se llama `tienda`. Si ya tienes el repositorio, entra directamente en su raíz.
+
+```sh
+git clone https://github.com/Nick0oo/factus-skills.git
+cd factus-skills
+```
+
+Sustituye `../tienda` por la ruta de tu proyecto en la comprobación y en el comando de instalación. Comprueba primero que la ruta absoluta impresa corresponde a tu proyecto.
+
+```sh
+python -c "from pathlib import Path; print(Path('../tienda').resolve(strict=True))"
+```
+
+Si la comprobación falla o la ruta no coincide, corrígela antes de seguir. El instalador crea las carpetas que faltan, incluso si escribiste mal el nombre del proyecto. Puede convivir con otras skills si sus nombres no coinciden. Elige **un** comando para tu cliente.
 
 **[Codex](https://developers.openai.com/codex/skills/)**
 
@@ -32,6 +45,17 @@ Si Python se llama `py -3` o `python3` en tu sistema, usa ese comando. Elige una
 
 Cada subcarpeta de `skills/` funciona por separado. Copia la carpeta completa a la raíz de skills del cliente compatible con [Agent Skills](https://agentskills.io/specification). Para redistribuir, incluye la licencia. Si tu asistente solo admite texto, adjunta el `SKILL.md` elegido y pide seguir sus instrucciones. No incluyas secretos.
 
+### Comprobar el descubrimiento en Claude Code
+
+Desde la raíz del repositorio, entra en el proyecto donde instalaste las guías y abre Claude Code en la terminal local.
+
+```sh
+cd ../tienda
+claude
+```
+
+En esa sesión ejecuta `/skills` y busca `factus-ventas` y `factus-notas`. Prueba `/factus-notas Sin red ni envíos, comprueba el ajuste sintético de FV7`. Espera una reducción de 3570.00 COP. Si no aparece, comprueba que estés en el proyecto correcto y que exista `.claude/skills/factus-notas/SKILL.md`. Consulta la [guía oficial de Claude Code](https://code.claude.com/docs/en/skills). Este procedimiento está documentado y queda pendiente verificarlo en una sesión nueva de Claude Code.
+
 ## Elegir el flujo
 
 | Skill | Prueba de entrada |
@@ -54,9 +78,11 @@ Cada subcarpeta de `skills/` funciona por separado. Copia la carpeta completa a 
 
 Espera una consulta GET con fechas de creación y estado 1, tres ventas únicas y un duplicado. Pide el total de control para evaluar la cobertura. Un diseño de integración puede incluir código en el lenguaje del usuario. Para una persona de operaciones prioriza alcance, faltantes, riesgo y próxima decisión.
 
-Para comprobar la instalación de notas, abre una sesión en `tienda` y pide «Usa $factus-notas. Sin red ni envíos, abre el ejemplo de crédito con referencia y comprueba el ajuste de FV7». Debe encontrar el [JSON completo](skills/factus-notas/references/credito-con-referencia.json) y calcular una reducción de 3570.00 COP. Si solo puedes adjuntar texto, incluye también el JSON. Si falta el ejemplo, comprueba que `references/` esté junto a `SKILL.md` dentro de `factus-notas/`.
+En Codex, abre una sesión en `tienda` y pide «Usa $factus-notas. Sin red ni envíos, abre el ejemplo de crédito con referencia y comprueba el ajuste de FV7». Debe encontrar el [JSON completo](skills/factus-notas/references/credito-con-referencia.json) y calcular una reducción de 3570.00 COP. Si solo puedes adjuntar texto, incluye también el JSON. Si falta el ejemplo, comprueba que `references/` esté junto a `SKILL.md` dentro de `factus-notas/`.
 
 ## Comprobar una factura sin red
+
+Para la [venta a crédito](skills/factus-ventas/references/venta-credito.json), ejecuta `python skills/factus-ventas/scripts/validar.py --credito-desde 2026-12-27` desde el repositorio. A 30 días calendario vence el 2027-01-26 por 19040.00 COP. Solo se comprueba el borrador, sin correo ni emisión.
 
 Desde la raíz del repositorio, con Python 3.11+ y sin instalar dependencias, revisa la [venta sintética](skills/factus-ventas/references/venta.json) y reproduce [los casos de diagnóstico](skills/factus-diagnostico/SKILL.md).
 

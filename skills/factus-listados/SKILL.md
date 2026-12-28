@@ -34,6 +34,12 @@ Una página inexistente puede venir vacía. Comprueba el estado HTTP, el resulta
 
 El [diagnóstico local](scripts/diagnostico.py) recibe solo conteos y metadatos de una página, antes de deduplicar. Usa `ok=False` ante errores HTTP, del servicio o del cliente. Usa `None` para datos desconocidos. No registres cuerpos, URLs ni identificadores.
 
+El archivo define una función. Desde la carpeta de esta skill, prueba una página sintética con el siguiente comando. Debe imprimir `con filas`.
+
+```sh
+python -B -c "from scripts.diagnostico import diagnostico; print(diagnostico(ok=True, solicitada=1, recibida=1, total=3, filas=3, procesadas=3))"
+```
+
 ## Límites de ejecución
 
 Empieza con un borrador. Verifica permisos, NIT y ambiente antes de consultar. Usa HTTPS en `api-sandbox.factus.com.co` con datos sintéticos. Producción solo por petición expresa en `api.factus.com.co`. Para /v2 usa OAuth de Factus. Envía `Accept: application/json` y `Authorization: Bearer <token>` en recursos protegidos, y `Content-Type: application/json` para cuerpos JSON. Codifica parámetros y segmentos por separado.

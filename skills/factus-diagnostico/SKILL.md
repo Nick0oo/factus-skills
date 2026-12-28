@@ -1,6 +1,6 @@
 ---
 name: factus-diagnostico
-description: Diagnostica un 409, una factura pendiente, un rechazo o un posible duplicado en Factus. Revisa migraciones v1 a v2, totales, errores HTTP, límites y autenticación.
+description: Diagnostica un 409, factura pendiente, rechazo o duplicado en Factus. Aclara cómo acreditar una venta con soporte externo. Revisa migraciones v1 a v2, totales, errores HTTP, límites y autenticación.
 license: MIT
 ---
 
@@ -44,6 +44,8 @@ Accept: application/json
 
 ### Ejemplo sintético de una pendiente externa
 
+El soporte externo es evidencia de una venta, no el documento soporte de compras de `factus-soporte`. Un «sí» por chat no acredita la venta ni aprueba la baja. El titular autenticado debe registrar la aprobación exacta en la integración. Comprueba qué ofrece el cliente antes de indicar un canal. En Community, si está disponible, usa el canal privado del operador autorizado. En Pro, si está habilitada, exige la aprobación administrativa correspondiente. Si no puedes verificar identidad, permisos y registro de la aprobación, detente.
+
 La venta DEMO-EXT-8 se creó fuera de la integración. El diagnóstico es de solo lectura. Los controles siguientes dependen de la integración elegida.
 
 1. El titular autenticado deja constancia privada ante la integración. Nunca pidas la evidencia por el chat ni actúes como titular. La integración contrasta los datos con un soporte independiente del sistema de origen. En este ejercicio deben coincidir el emisor Alfa, el cliente Beta, el número FV8, la referencia DEMO-EXT-8 y el importe de 19040.00 COP. Si el importe difiere en un centavo, detente. Ni compartir cuenta ni conocer la referencia acreditan la venta.
@@ -76,6 +78,7 @@ El simulador se detiene si una pendiente con `is_validated=false` ya tiene núme
 
 Con `ausente` la consulta propia concluyó sin coincidencias. Solo usa `ajena` si un administrador ya confirmó otro pendiente sin revelar sus datos. Con `incierta` la lectura no permite concluir. Ninguno de estos casos autoriza reenvíos ni borrados.
 
+- **Vencimiento a crédito.** Confirma la fecha de partida y el tipo de días. En el [ejemplo de crédito](https://developers.factus.com.co/facturas/ejemplos/estandar-credito/) la forma es `payment_form` "2" y la transferencia usa `payment_method_code` "47". Para 30 días calendario desde 2026-12-27, comprueba `payment_details[0].due_date` "2027-01-26". Si el plazo es ambiguo, pregunta antes de calcular. Revisa el borrador local con `send_email=false` sin transmitir.
 - **Pago incorrecto.** Dos unidades netas de 8000.00, sin descuento e IVA supuesto del 19 %, dan 16000.00 + 3040.00. Si `payment_details[0].amount` es "19039.99", falta 0.01 COP. Detén el borrador y comprueba el reparto.
 - **IVA duplicado.** Si copias el bruto unitario 9520.00 en `items[0].price` y vuelves a aplicar el 19 %, obtienes 22657.60. Con la base neta confirmada de 8000.00 corresponden 19040.00. Revisa `taxes` antes de ajustar el pago.
 - **Duplicado.** Reserva la operación por empresa, ambiente y referencia y bloquea envíos concurrentes. Tras una respuesta incierta o un 409, con lectura autorizada usa [el filtro de referencia](https://developers.factus.com.co/facturas/listar-y-filtrar/) en `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17`, sustituyendo el ejemplo por la referencia propia codificada. Exige una única coincidencia exacta y contrasta el detalle propio con comprador, líneas, impuestos, pagos y total reservados. Solo recupera como validada si además tiene `is_validated=true`, número y CUFE. Nunca vuelvas a emitirla.

@@ -149,6 +149,45 @@ class Collection(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 amount(invalid)
 
+    def test_credit_sale(self):
+        skill = SOURCE / "factus-ventas"
+        script = skill / "scripts/validar.py"
+        validate = runpy.run_path(str(script))["validar"]
+        invoice = json.loads(read(skill / "references/venta-credito.json"))
+        cash = json.loads(read(skill / "references/venta.json"))
+        self.assertEqual(invoice["reference_code"], "DEMO-CREDITO-30")
+        self.assertEqual(invoice, cash | {"reference_code": "DEMO-CREDITO-30", "payment_details": [{
+            "payment_form": "2", "payment_method_code": "47", "amount": "19040.00", "due_date": "2027-01-26",
+        }]})
+        result = subprocess.run([sys.executable, "-I", "-B", script, "--credito-desde", "2026-12-27"],
+                                capture_output=True, text=True, encoding="utf-8", timeout=10, check=True)
+        self.assertEqual(result.stdout.strip(), "Borrador local COP | base 16000.00 | IVA 3040.00 | "
+                         "total 19040.00 | vence 2027-01-26 | sin correo | sin emitir")
+        for start in (None, "2026-12-26", "20261227", "2026-02-29", "9999-12-31"):
+            with self.subTest(start=start), self.assertRaises(ValueError):
+                validate(invoice, start)
+        payment, = invoice["payment_details"]
+        for bad in (payment | {"due_date": "2027-01-25"}, payment | {"payment_form": 2},
+                    payment | {"payment_method_code": "10"}, payment | {"amount": "19039.99"},
+                    {key: value for key, value in payment.items() if key != "due_date"}):
+            with self.subTest(payment=bad), self.assertRaises(ValueError):
+                validate(invoice | {"payment_details": [bad]}, "2026-12-27")
+        with self.assertRaises(ValueError):
+            validate(invoice | {"send_email": True}, "2026-12-27")
+        leap = invoice | {"payment_details": [payment | {"due_date": "2028-02-29"}]}
+        self.assertIn("vence 2028-02-29", validate(leap, "2028-01-30"))
+
+    def test_first_use_guidance(self):
+        guide = read(ROOT / "README.md")
+        for term in ("git clone", "resolve(strict=True)", "/skills", "/factus-notas", "cd ../tienda"):
+            self.assertIn(term, guide)
+        for name in ("ventas", "diagnostico"):
+            doc = read(SOURCE / f"factus-{name}/SKILL.md")
+            for term in ("2026-12-27", "2027-01-26", "payment_form", "payment_method_code", "due_date",
+                         "Un «sí» por chat no acredita", "canal privado", "aprobación administrativa"):
+                self.assertIn(term, doc)
+        self.assertIn("factus-diagnostico", read(SOURCE / "factus-soporte/SKILL.md"))
+
     def test_installed_invoice_tools(self):
         with TemporaryDirectory(dir=ROOT) as temp:
             dest = Path(temp) / "proyecto de prueba" / ".agents" / "skills"
@@ -507,6 +546,15 @@ class Collection(unittest.TestCase):
         self.assertEqual(parse_qs(query, keep_blank_values=True, strict_parsing=True), {
             "page": ["2"], "filter[is_enabled]": ["true"],
         })
+
+    def test_sales_page_example(self):
+        skill = SOURCE / "factus-listados"
+        command = ("from scripts.diagnostico import diagnostico; "
+                   "print(diagnostico(ok=True, solicitada=1, recibida=1, total=3, filas=3, procesadas=3))")
+        self.assertIn(f'python -B -c "{command}"', read(skill / "SKILL.md"))
+        result = subprocess.run([sys.executable, "-B", "-c", command], cwd=skill,
+                                check=True, capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.stdout.strip(), "con filas")
 
     def test_sales_page_diagnosis(self):
         diagnose = runpy.run_path(SOURCE / "factus-listados/scripts/diagnostico.py")["diagnostico"]

@@ -1,10 +1,12 @@
 ---
 name: factus-soporte
-description: Integra compras a proveedores no obligados a facturar según clasificación confirmada por el responsable. Prepara documentos soporte y notas de ajuste en Factus.
+description: Prepara documentos soporte de compras a proveedores no obligados a facturar y notas de ajuste en Factus. Excluye la acreditación de ventas externas.
 license: MIT
 ---
 
 # Emitir o ajustar documentos soporte
+
+Si «soporte» es ambiguo, pregunta si se trata de una compra o de evidencia de una venta. Para acreditar una venta externa pendiente consulta `factus-diagnostico` si está disponible. No pidas la evidencia por chat.
 
 1. Confirma empresa compradora, proveedor, comprobante de compra, fecha, modalidad y clasificación con quien lleva la contabilidad. No infieras la condición del proveedor a partir del NIT. Si ya hay factura recibida, detente hasta descartar un doble registro y confirmar la clasificación.
 2. Antes de preparar un soporte busca por referencia en `GET /v2/support-documents`. Para una corrección lee `GET /v2/support-documents/{number}`, verifica estado validado, comprobante y notas previas. Selecciona el recurso apropiado.

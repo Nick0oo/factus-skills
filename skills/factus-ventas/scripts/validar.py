@@ -1,5 +1,6 @@
 """Revisa una venta sintética estándar en COP. Sin red ni emisión."""
 import argparse
+from datetime import date, timedelta
 from decimal import Decimal, localcontext
 import json
 from pathlib import Path
@@ -42,7 +43,7 @@ def decimal(valor, ruta):
     return Decimal(valor)
 
 
-def validar(venta):
+def validar(venta, fecha_base=None):
     campos(venta, "venta", "reference_code document operation_type send_email customer items payment_details")
     ref = venta["reference_code"]
     if not isinstance(ref, str) or not re.fullmatch(r"DEMO-[A-Z0-9-]+", ref):
@@ -71,9 +72,26 @@ def validar(venta):
     if impuesto["code"] != "01" or tasa != 19:
         raise ValueError("taxes: el ejercicio supone IVA 01 del 19 %")
     pago = unico(venta["payment_details"], "payment_details")
-    campos(pago, "payment_details", "payment_form payment_method_code amount")
-    if (pago["payment_form"], pago["payment_method_code"]) != ("1", "10"):
-        raise ValueError("Se espera contado en efectivo")
+    claves = "payment_form payment_method_code amount"
+    plazo = ""
+    if fecha_base is None:
+        campos(pago, "payment_details", claves)
+        if (pago["payment_form"], pago["payment_method_code"]) != ("1", "10"):
+            raise ValueError("Se espera contado en efectivo")
+    else:
+        campos(pago, "payment_details", claves + " due_date")
+        if (pago["payment_form"], pago["payment_method_code"]) != ("2", "47"):
+            raise ValueError("El ejercicio a crédito requiere forma 2 y transferencia 47")
+        try:
+            inicio = date.fromisoformat(fecha_base)
+            if inicio.isoformat() != fecha_base:
+                raise ValueError
+            vence = (inicio + timedelta(days=30)).isoformat()
+        except (ValueError, OverflowError):
+            raise ValueError("Usa una fecha base válida YYYY-MM-DD que admita 30 días más") from None
+        if pago["due_date"] != vence:
+            raise ValueError(f"payment_details.due_date: se esperaba {vence}")
+        plazo = f" | vence {vence} | sin correo"
     with localcontext() as contexto:
         contexto.prec = 48
         precio = decimal(item["price"], "items.price")
@@ -87,17 +105,20 @@ def validar(venta):
         total = base + iva
         if decimal(pago["amount"], "payment_details.amount") != total:
             raise ValueError(f"payment_details.amount: se esperaba {total:.2f} COP")
-        return f"Borrador local COP | base {base:.2f} | IVA {iva:.2f} | total {total:.2f} | sin emitir"
+        return f"Borrador local COP | base {base:.2f} | IVA {iva:.2f} | total {total:.2f}{plazo} | sin emitir"
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archivo", nargs="?", type=Path, default=EJEMPLO)
+    parser.add_argument("archivo", nargs="?", type=Path)
+    parser.add_argument("--credito-desde", metavar="YYYY-MM-DD", help="Crédito a 30 días calendario")
     args = parser.parse_args()
+    archivo = args.archivo or (EJEMPLO.with_name("venta-credito.json") if args.credito_desde is not None else EJEMPLO)
     try:
-        print(validar(json.loads(args.archivo.read_text(encoding="utf-8-sig"), object_pairs_hook=objeto)))
+        venta = json.loads(archivo.read_text(encoding="utf-8-sig"), object_pairs_hook=objeto)
+        print(validar(venta, args.credito_desde))
     except RecursionError:
         parser.error("JSON con anidamiento excesivo")
     except (OSError, UnicodeError, json.JSONDecodeError):

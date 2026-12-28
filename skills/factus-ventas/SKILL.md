@@ -1,6 +1,6 @@
 ---
 name: factus-ventas
-description: Prepara y comprueba ventas en Factus v2. Gestiona la emisión y el reenvío por correo con autorización separada. Revisa importes, demoras, conflictos 409 y duplicados.
+description: Prepara ventas de contado o a crédito en Factus v2. Revisa importes, vencimientos, acreditación de ventas externas y duplicados. Gestiona emisión y reenvío por correo con autorización separada.
 license: MIT
 ---
 
@@ -31,10 +31,26 @@ python scripts/validar.py
 
 Resultado esperado: `Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | sin emitir`.
 
-Para ensayar cambios guarda una copia sintética local y ejecuta `python scripts/validar.py copia.json`. El verificador solo cubre este ejercicio.
+### Crédito a 30 días, sin correo ni emisión
+
+Confirma desde qué fecha se cuenta el plazo, si son días calendario y el medio de pago. Si falta alguno, deja el vencimiento o el medio pendiente. No uses la fecha de hoy por defecto.
+
+En el [borrador sintético a crédito](references/venta-credito.json) se acordaron 30 días calendario desde el 27 de diciembre de 2026. El día 1 es el 28 de diciembre y el vencimiento es el 26 de enero de 2027. La fecha base se pasa al verificador local y no se añade al cuerpo de Factus.
+
+```sh
+python scripts/validar.py --credito-desde 2026-12-27
+```
+
+Resultado esperado: `Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | vence 2027-01-26 | sin correo | sin emitir`.
+
+En `payment_details[0]` usa `payment_form` "2" para crédito, `due_date` "2027-01-26" y `amount` "19040.00". La transferencia acordada en este ejemplo usa `payment_method_code` "47". Confirma el método en cada venta. Mantén `send_email=false` y no hagas POST para comprobar el borrador. Consulta [crédito](https://developers.factus.com.co/facturas/ejemplos/estandar-credito/), [campos](https://developers.factus.com.co/facturas/descripcion-de-campos/) y [tablas](https://developers.factus.com.co/tablas-de-referencia/tablas/).
+
+### Límites de los ejemplos
+
+Para ensayar cambios guarda una copia sintética local y ejecuta `python scripts/validar.py copia.json`. Para crédito añade `--credito-desde 2026-12-27` ajustando la fecha de partida.
 
 - **Precio fijo.** `items[0].price` vale 8000.00 COP netos por unidad. Los 9520.00 ya incluyen IVA en esta venta. Usarlos como precio y volver a aplicar el impuesto lo cobra dos veces. Revisa primero el precio, sin aumentar el pago. Para probar una unidad cambia únicamente `quantity` a "1.00" y `payment_details[0].amount` a "9520.00". En otras ventas confirma la base con el origen, pues el importe por sí solo no revela si incluye IVA.
-- **Alcance.** Una línea, unidad 94, estándar 999, IVA 01 al 19 %, sin descuentos y un pago de contado en efectivo. Usa `reference_code` con prefijo `DEMO-` seguido de mayúsculas ASCII, dígitos o guiones. Se presupone un solo rango activo y se rechaza `numbering_range_id` en este ejercicio.
+- **Alcance.** Una línea, unidad 94, estándar 999, IVA 01 al 19 %, sin descuentos y un pago de contado en efectivo o a crédito por transferencia a 30 días. Usa `reference_code` con prefijo `DEMO-` seguido de mayúsculas ASCII, dígitos o guiones. Se presupone un solo rango activo y se rechaza `numbering_range_id` en este ejercicio.
 - **Comprador.** El [ejemplo de factura con consumidor final de Factus](https://developers.factus.com.co/facturas/ejemplos/estandar-consumidor-final/) muestra `identification_document_code` "13" e `identification` "22222222222" (11 dígitos). El verificador reproduce ese ejemplo. Confirma los requisitos aplicables con el proveedor antes de usar datos reales. Esta comprobación local no acredita una regla general de la DIAN, habilitación, unicidad de referencia ni aceptación de Factus.
 
 Para preparar otra venta sustituye la referencia de demostración por la reservada para la operación, el cliente por el comprador correcto y cada línea y pago por los datos confirmados. Verifica el rango, el régimen aplicable y el correo antes de presentar el borrador. Nunca transmitas el ejemplo.
@@ -43,7 +59,7 @@ Para preparar otra venta sustituye la referencia de demostración por la reserva
 
 - Bloquea envíos concurrentes desde la reserva. Tras un timeout o 409 consulta `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17` con la referencia original codificada. Si hay una sola coincidencia exacta, compara identidad, líneas, impuestos, pagos, total y estado del detalle propio con lo reservado. Si coincide y se validó, recupera el resultado. Ante varias coincidencias, divergencia o consulta fallida, escala sin reenviar. Si está pendiente, aplica la tabla siguiente.
 - Solo tras un timeout sin conflicto, si la búsqueda concluyente no devuelve registro, permite un reintento acotado con **la misma referencia y los mismos bytes**, con autorización vigente para reintentar. Factus puede devolver la factura ya procesada. Si persiste la duda, deja el resultado indeterminado.
-- Comprueba `is_validated`, número y CUFE antes de anunciar éxito. Devuelve estado, referencia y comprobante privado. Para un envío posterior revisa destinatario y aprobación separada antes de `POST /v2/bills/{number}/send-email`.
+- Comprueba `is_validated`, número y CUFE antes de anunciar éxito. Devuelve estado, referencia y comprobante privado. Para [reenviar por correo](https://developers.factus.com.co/facturas/enviar-correo/) verifica destinatario y aprobación separada. Usa `POST /v2/bills/{number}/send-email` con el destinatario autorizado en el campo `email` del cuerpo JSON, sin repetir la emisión.
 
 ### Si aparece un 409
 
@@ -66,6 +82,8 @@ El número sirve para consultar el detalle y por sí solo no prueba aceptación.
 Ante datos contradictorios o ilegibles, detente. No automatices ninguna escritura. Si el bloqueo era de otra venta, vuelve a conciliar la inicial por separado. [Manejo de errores de Factus](https://developers.factus.com.co/manejo-errores).
 
 ### Pendiente creada fuera de la integración
+
+El soporte externo es evidencia de una venta, no el documento soporte de compras de `factus-soporte`. Un «sí» por chat no acredita la venta ni aprueba la baja. El titular autenticado debe registrar la aprobación exacta en la integración. Comprueba qué ofrece el cliente antes de indicar un canal. En Community, si está disponible, usa el canal privado del operador autorizado. En Pro, si está habilitada, exige la aprobación administrativa correspondiente. Si no puedes verificar identidad, permisos y registro de la aprobación, detente.
 
 Estos controles corresponden a la integración que ejecuta la operación. El diagnóstico es de solo lectura.
 
