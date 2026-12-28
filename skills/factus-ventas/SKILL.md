@@ -47,6 +47,8 @@ Para preparar otra venta sustituye la referencia de demostración por la reserva
 
 ### Si aparece un 409
 
+Para practicar casos usa `factus-diagnostico` si está disponible. **Antes de aplicar la tabla**, revisa todas las reglas. Si alguna indica documento procesado anteriormente, duplicado, registrado o ya validado, o hay señales contradictorias, detente incluso con `is_validated=false` y otro error de datos. Un rechazo genérico tampoco basta. Conserva evidencia privada, comprueba el CUFE y el estado ante la DIAN por una vía autorizada y escala a Factus sin borrar, reintentar ni reemitir. No publiques identificadores ni mensajes completos.
+
 Suspende los envíos. Verifica primero empresa, ambiente y permisos. Si cambian, aísla la sesión. Consulta la referencia reservada como arriba. Si no queda resuelta, [lista las pendientes](https://developers.factus.com.co/facturas/listar-y-filtrar/) con `GET /v2/bills?filter%5Bstatus%5D=0` y revisa la paginación solo dentro del ámbito autorizado. En un entorno compartido limita cada consulta a referencias propias añadiendo `&filter%5Breference_code%5D=DEMO-V-17` con el valor correspondiente. Si no puedes aislarlas, detente.
 
 Contrasta cada candidata con su propia reserva antes de [consultar el detalle](https://developers.factus.com.co/facturas/ver/) por número. Otra referencia puede bloquear la venta. Nunca uses la referencia del intento como sustituta. Si falta titularidad, hay varias causas posibles o el conflicto sigue sin explicación, escala con hora, ambiente y estado, sin exponer datos ajenos.
@@ -55,7 +57,7 @@ Contrasta cada candidata con su propia reserva antes de [consultar el detalle](h
 | --- | --- |
 | Validada e idéntica | Recupera el comprobante de esa operación. Una notificación informativa no invalida la factura. |
 | `is_validated=false` sin rechazo explícito | Espera y vuelve a consultar con límite. No elimines. Si persiste la demora, solo plantea repetir el cuerpo y la referencia originales con aprobación humana específica. |
-| `is_validated=false` con rechazo explícito en los valores de `errors` | Conserva evidencia privada y prepara la corrección. Propón eliminar únicamente esa pendiente propia. Pide confirmación para `DELETE /v2/bills/destroy/reference/{reference_code}` y reconfirma titularidad y estado inmediatamente antes. Verifica la baja y la ausencia de duplicados. Pide **otra confirmación** sobre el borrador corregido antes de `POST /v2/bills/validate`. |
+| `is_validated=false` con error de datos corregible confirmado en `errors` y procesamiento previo descartado | Conserva evidencia privada y prepara la corrección. Propón eliminar únicamente esa pendiente propia. Pide confirmación para `DELETE /v2/bills/destroy/reference/{reference_code}` y reconfirma titularidad y estado inmediatamente antes. Verifica la baja y la ausencia de duplicados. Pide **otra confirmación** sobre el borrador corregido antes de `POST /v2/bills/validate`. |
 
 Ante datos contradictorios o ilegibles, detente. No automatices ninguna escritura. Si el bloqueo era de otra venta, vuelve a conciliar la inicial por separado. [Manejo de errores de Factus](https://developers.factus.com.co/manejo-errores).
 

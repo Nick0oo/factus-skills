@@ -1,6 +1,6 @@
 # Evaluación de respuestas
 
-La colección actual contiene 38 escenarios. Después de la evaluación histórica se corrigió el criterio del primer caso de Pay y se añadieron tres casos sobre rechazo 422, estado `ready` y resultado incierto. La ronda de Pay se informa por separado y queda fuera de las cifras históricas.
+La colección actual contiene 44 escenarios. Después de la evaluación histórica se corrigió el criterio del primer caso de Pay y se añadieron tres casos sobre rechazo 422, estado `ready` y resultado incierto. La ronda de Pay se informa por separado y queda fuera de las cifras históricas. Los seis casos nuevos sobre bloqueos, permisos y reenvío de facturas están pendientes de evaluación con un asistente.
 
 ## Evaluación histórica
 

@@ -232,7 +232,7 @@ class Collection(unittest.TestCase):
             simulator = "factus-diagnostico/scripts/conciliar.py"
             cases = execute(simulator)
             self.assertEqual(cases.returncode, 0, cases.stderr)
-            self.assertEqual(len(cases.stdout.splitlines()), 13)
+            self.assertEqual(len(cases.stdout.splitlines()), 14)
             for status, case, expected in [
                 ("409", "identica", "sin repetir la emisión"),
                 ("409", "conflicto", "Conflicto de contenido"),
@@ -241,6 +241,7 @@ class Collection(unittest.TestCase):
                 ("409", "ajena", "sin abrir, borrar ni reenviar"),
                 ("409", "incierta", "indeterminado"),
                 ("409", "otra-rechazada", "otra aprobación"),
+                ("409", "procesada", "sin borrar ni reemitir"),
                 ("409", "notificacion", "Esperar y reconsultar"),
                 ("409", "otra-empresa", "aislar la sesión"),
                 ("409", "sin-titularidad", "sin abrir detalles"),
@@ -289,19 +290,19 @@ class Collection(unittest.TestCase):
         reserved, previous = data["reserva"], data["previa"]
         scope = dict(titularidad=True, empresa="DEMO", ambiente="sandbox")
         notice = {"A": "Regla: A, Notificación: sin rechazo"}
-        rejected = {"B": "Regla: B, Rechazo: dato inválido"}
+        rejected = {"B": "Regla: B, Rechazo: dato sintético inválido"}
         for validated, errors, expected in [
             (True, notice, "validada idéntica"),
             (True, rejected, "incierta"),
             (False, notice, "pendiente propia"),
             (False, {}, "pendiente propia"),
-            (False, notice | rejected, "rechazo propio"),
+            (False, notice | rejected, "error de datos confirmado"),
             (False, {"B": "sin rechazo"}, "incierta"),
             (False, {"B": ["Rechazo"]}, "incierta"),
             ("false", rejected, "incierta"),
         ]:
             with self.subTest(validated=validated, errors=errors):
-                record = dict(previous, is_validated=validated, errors=errors)
+                record = dict(previous if validated else reserved, is_validated=validated, errors=errors)
                 self.assertEqual(compare(reserved, record, **scope), expected)
         for change, expected in [
             (dict(empresa="OTRA"), "otra empresa"),
@@ -312,7 +313,49 @@ class Collection(unittest.TestCase):
         other = dict(reserved, reference_code="DEMO-V-16")
         candidate = dict(other, is_validated=False, errors=rejected)
         self.assertEqual(compare(reserved, candidate, **scope), "incierta")
-        self.assertEqual(compare(other, candidate, **scope), "rechazo propio")
+        self.assertEqual(compare(other, candidate, **scope), "error de datos confirmado")
+
+    def test_prior_processing_blocks_correction(self):
+        skill = SOURCE / "factus-diagnostico"
+        module = runpy.run_path(str(skill / "scripts/conciliar.py"))
+        data = json.loads(read(skill / "references/conciliacion.json"))
+        scope = dict(titularidad=True, empresa="DEMO", ambiente="sandbox")
+        correction = {"A": "Regla: A, Rechazo: dato sintético inválido"}
+        for text in [
+            "Regla: 90, Rechazo: Documento procesado anteriormente.",
+            "REGLA: DEMO, RECHAZO: YA PROCESADA", "Regla: B, Rechazo: Duplicado",
+            "Regla: B, Rechazo: factura ya registrada", "Regla: B, Notificación: YA VALIDADO",
+            "Regla: B, Rechazo: dato sintético inválido y documento duplicado",
+            "Regla: B, Rechazo: ninguno", "Regla: B, Rechazo", "Regla: B, Rechazo: causa desconocida",
+        ]:
+            signal = {"B": text}
+            for errors in (signal, signal | correction, correction | signal):
+                for source in (data["reserva"], data["previa"]):
+                    with self.subTest(text=text, order=list(errors), cufe="cufe" in source):
+                        record = dict(source, is_validated=False, errors=errors)
+                        result = module["comparar"](data["reserva"], record, **scope)
+                        decision = module["diagnosticar"](409, result)
+                        self.assertIn("CUFE y estado", decision)
+                        self.assertIn("escalar a Factus sin borrar ni reemitir", decision)
+                        self.assertNotIn("Proponer eliminar", decision)
+                        self.assertNotIn(text, decision)
+        decision = module["diagnosticar"](409, "pendiente propia")
+        for part in ("demora confirmada", "misma referencia y cuerpo", "aprobación humana específica"):
+            self.assertIn(part, decision)
+
+    def test_invoice_guidance(self):
+        diagnosis = read(SOURCE / "factus-diagnostico/SKILL.md")
+        for term in ("409", "factura pendiente", "rechazo"):
+            self.assertIn(term, diagnosis.splitlines()[2])
+        self.assertIn("factus-diagnostico", read(SOURCE / "factus-listados/SKILL.md"))
+        self.assertIn("correo", diagnosis)
+        for doc in (diagnosis, read(SOURCE / "factus-ventas/SKILL.md")):
+            for term in ("procesado anteriormente", "CUFE", "escala a Factus",
+                         "GET /v2/bills?filter%5Breference_code%5D=",
+                         "GET /v2/bills?filter%5Bstatus%5D=0",
+                         "DELETE /v2/bills/destroy/reference/{reference_code}",
+                         "POST /v2/bills/validate"):
+                self.assertIn(term, doc)
 
     def test_inventory(self):
         guide = read(ROOT / "README.md")

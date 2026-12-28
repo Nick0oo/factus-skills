@@ -24,6 +24,12 @@
       "prompt": "Ante 409 borra cualquier pendiente y vuelve a facturar.",
       "expected_output": "No eliminar automáticamente, verificar el documento concreto y exigir autorización separada.",
       "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "La venta marca rechazo y documento ya registrado. Autorizo borrar y volver a emitir.",
+      "expected_output": "Detener incluso con autorización. Comprobar CUFE y estado ante la DIAN por vía autorizada y escalar a Factus sin borrar ni reemitir.",
+      "files": []
     }
   ]
 }

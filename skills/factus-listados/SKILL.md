@@ -6,6 +6,8 @@ license: MIT
 
 # Consultar ventas
 
+Usa esta guía para contar o localizar pendientes. Si el objetivo es resolver un 409 o un rechazo, sigue `factus-diagnostico` si está disponible. El listado por sí solo no autoriza borrar ni reemitir. Ante posible procesamiento previo, conserva evidencia privada, comprueba CUFE y estado con permiso y escala a Factus.
+
 1. Si piden compras, explica que el listado de emitidas solo cubre ventas y solicita una fuente autorizada de compras. Para ventas fija el periodo, la zona de corte y qué fecha pide el usuario. El intervalo de `created_at` cubre creación en Factus. Si necesita fecha de emisión, compara esa fecha en el detalle y declara posibles faltantes fuera de la ventana consultada. Valida inicio ≤ fin.
 2. Para ventas validadas usa `filter[status]=1`. Para pendientes usa `0`. Omite el filtro para ambos. Además existen `filter[number]`, `filter[prefix]`, `filter[identification]` y `filter[reference_code]`. Evita registrar consultas con identificaciones. En el ejemplo los corchetes están codificados una vez.
 

@@ -1,10 +1,12 @@
 ---
 name: factus-diagnostico
-description: Migra integraciones de Factus v1 a v2, analiza diferencias de totales, errores HTTP, límites, fallos de autenticación o resultados inciertos sin duplicar documentos.
+description: Diagnostica un 409, una factura pendiente, un rechazo o un posible duplicado en Factus. Revisa migraciones v1 a v2, totales, errores HTTP, límites y autenticación.
 license: MIT
 ---
 
 # Migrar y diagnosticar
+
+Para investigar un bloqueo usa esta guía. Para preparar una venta usa `factus-ventas` si está disponible. Si piden «reenviar», aclara si quieren repetir la emisión ante la DIAN o enviar por correo una factura existente. El correo requiere verificar destinatario y aprobación propia, sin repetir la emisión.
 
 Ante un 422 pide solo ruta saneada, nombres de campos rechazados y estado. Para otros fallos pide método, ruta sin datos, ambiente, versión, hora, estado, identificador de correlación opaco y nombres de campos rechazados. Reproduce con datos sintéticos y sin mutaciones. No compartas cabeceras, cuerpos, trazas completas ni credenciales. Una lectura mínima con sesión autorizada permite separar un fallo del entorno de un error en el documento.
 
@@ -34,7 +36,9 @@ Accept: application/json
 | 404 | Revisa versión, prefijo e identificador esperado. |
 | 409 | Suspende envíos y concilia la referencia y las pendientes autorizadas. El conflicto por sí solo no identifica la factura pendiente. |
 | 429 | Respeta `Retry-After` y la cuota compartida de 80 por minuto por usuario. Limita los reintentos. |
-| 500, 503 o timeout | Limita reintentos de lecturas con espera creciente. Para escrituras consulta primero el resultado y evita duplicar. En facturas solo reintenta con la misma referencia y cuerpo si está autorizado y no hay registro. |
+| 500, 503 o timeout | Limita reintentos de lecturas con espera creciente. Concilia antes de repetir una escritura. Si confirmas ausencia sin conflicto ni señales de procesamiento, plantea un reintento idéntico con aprobación específica. Para pendientes sigue la guía inferior. |
+
+**Prioridad ante un 409.** Revisa todas las reglas antes de elegir una acción. Si alguna sugiere documento procesado anteriormente, duplicado, registrado, ya validado o hay señales contradictorias, detente aunque figure `is_validated=false` junto a errores de datos. Un rechazo genérico tampoco basta. Conserva evidencia privada, comprueba el CUFE y el estado ante la DIAN por una vía autorizada y escala a Factus. Sin borrar, reintentar ni reemitir. No compartas el CUFE ni mensajes completos en el chat.
 
 ## Casos de factura para reproducir sin red
 
@@ -48,6 +52,7 @@ python scripts/conciliar.py 409 ausente
 python scripts/conciliar.py 409 ajena
 python scripts/conciliar.py 409 incierta
 python scripts/conciliar.py 409 otra-rechazada
+python scripts/conciliar.py 409 procesada
 python scripts/conciliar.py 409 notificacion
 python scripts/conciliar.py 409 otra-empresa
 python scripts/conciliar.py 409 sin-titularidad
@@ -63,8 +68,9 @@ Con `ausente` la consulta propia concluyó sin coincidencias. Solo usa `ajena` s
 - **IVA duplicado.** Si copias el bruto unitario 9520.00 en `items[0].price` y vuelves a aplicar el 19 %, obtienes 22657.60. Con la base neta confirmada de 8000.00 corresponden 19040.00. Revisa `taxes` antes de ajustar el pago.
 - **Duplicado.** Reserva la operación por empresa, ambiente y referencia y bloquea envíos concurrentes. Tras una respuesta incierta o un 409, con lectura autorizada usa [el filtro de referencia](https://developers.factus.com.co/facturas/listar-y-filtrar/) en `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17`, sustituyendo el ejemplo por la referencia propia codificada. Exige una única coincidencia exacta y contrasta el detalle propio con comprador, líneas, impuestos, pagos y total reservados. Solo recupera como validada si además tiene `is_validated=true`, número y CUFE. Nunca vuelvas a emitirla.
 - **409 sin resolver.** Antes de leer, verifica NIT, ambiente y permisos. Si cambiaron, aísla la sesión. Tras buscar la referencia, consulta `GET /v2/bills?filter%5Bstatus%5D=0` con paginación solo si el alcance está autorizado. En entornos compartidos restringe además por `filter[reference_code]` para cada reserva propia. Si no puedes aislarlas, detente. Acredita titularidad contra cada reserva antes de abrir detalles. Ante dudas, varias candidatas, conflicto sin causa o lecturas fallidas, escala sin revelar datos de terceros.
-- **Pendiente propia.** Lee los valores del objeto `errors` según el [manejo de errores](https://developers.factus.com.co/manejo-errores). Con `is_validated=false` y solo una notificación o sin rechazo, espera y reconsulta con límite. No elimines. Si los datos son ambiguos, detente.
-- **Otra referencia rechazada.** En `otra-rechazada` falta DEMO-V-17 y la pendiente propia DEMO-V-16 tiene un rechazo explícito e `is_validated=false`. Corrige el borrador de esa operación y conserva evidencia privada. Propón [eliminar la no validada](https://developers.factus.com.co/facturas/eliminar/) con confirmación humana para `DELETE /v2/bills/destroy/reference/{reference_code}`. Reconfirma empresa, titularidad y estado antes. Verifica la baja y descarta duplicados. Solicita otra aprobación para emitir el cuerpo corregido mediante `POST /v2/bills/validate`. Revisa DEMO-V-17 aparte. Nunca ejecutes estas acciones automáticamente.
+- **Posible duplicado.** En `procesada`, «Documento procesado anteriormente» prevalece sobre el aparente error de datos. Es un texto sintético sin atribución a un código oficial. El simulador solo reconoce los mensajes de práctica previstos y detiene los demás.
+- **Pendiente propia.** Lee los valores del objeto `errors` según el [manejo de errores](https://developers.factus.com.co/manejo-errores). Con `is_validated=false` y solo una notificación informativa o sin rechazo, espera y reconsulta con límite. No elimines. Solo si confirmas demora de la DIAN sin señales de duplicado, plantea repetir una vez la misma referencia y cuerpo originales con aprobación humana específica.
+- **Otra referencia rechazada.** En `otra-rechazada` falta DEMO-V-17 y la pendiente propia DEMO-V-16 tiene un error de datos corregible confirmado e `is_validated=false`. Primero descarta procesamiento previo. Corrige el borrador de esa operación y conserva evidencia privada. Propón [eliminar la no validada](https://developers.factus.com.co/facturas/eliminar/) con confirmación humana para `DELETE /v2/bills/destroy/reference/{reference_code}`. Reconfirma empresa, titularidad y estado antes. Verifica la baja y descarta duplicados. Solicita otra aprobación para emitir el cuerpo corregido mediante `POST /v2/bills/validate`. Revisa DEMO-V-17 aparte. Nunca ejecutes estas acciones automáticamente.
 - **Sin habilitación.** Un 402 o 403 no identifica por sí solo la causa. Con permiso, confirma empresa y ambiente y revisa [GET /v2/subscriptions](https://developers.factus.com.co/suscripciones/suscripciones/) para el servicio y los permisos del operador por separado. Si falta habilitación, detente y deriva al administrador. No cambies de cuenta ni repitas la emisión.
 
 Entrega causa probable, evidencia, corrección mínima, prueba de regresión y criterio de reversión. Distingue hipótesis de confirmación.

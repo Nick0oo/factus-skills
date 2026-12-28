@@ -12,8 +12,14 @@ def diagnosticar(estado, coincidencia, habilitado=None):
     if coincidencia == "validada idéntica":
         return "Recuperar el comprobante propio sin repetir la emisión."
     if coincidencia == "pendiente propia":
-        return "Esperar y reconsultar la referencia propia sin borrar ni reenviar."
-    if coincidencia == "rechazo propio":
+        return ("Esperar y reconsultar con límite sin borrar ni reenviar. Solo ante demora confirmada "
+                "y sin indicios de duplicado, plantear un reintento con la misma referencia y cuerpo "
+                "originales y aprobación humana específica.")
+    if coincidencia in ("incierta", "rechazo propio", "diferente"):
+        aviso = "Conflicto de contenido. " if coincidencia == "diferente" else ""
+        return aviso + ("Resultado indeterminado. Conservar evidencia privada, comprobar CUFE y estado "
+                "ante la DIAN por vía autorizada y escalar a Factus sin borrar ni reemitir.")
+    if estado == 409 and coincidencia == "error de datos confirmado":
         return ("Revisar la causa y preparar la corrección de la pendiente propia. "
                 "Proponer eliminar solo esa no validada con aprobación humana. "
                 "Verificar la baja y pedir otra aprobación para emitir el borrador corregido.")
@@ -21,8 +27,6 @@ def diagnosticar(estado, coincidencia, habilitado=None):
         return "Detener y aislar la sesión. Verificar empresa y ambiente antes de consultar."
     if coincidencia == "sin titularidad":
         return "Titularidad sin acreditar. Detener sin abrir detalles ni divulgar datos."
-    if coincidencia == "diferente":
-        return "Conflicto de contenido. Resultado indeterminado. Detener sin reenviar."
     if estado == 409 and coincidencia == "ajena":
         return "Pendiente ajena. Escalar sin abrir, borrar ni reenviar documentos."
     if estado == 409 and coincidencia == "ausente":
@@ -46,16 +50,25 @@ def comparar(reserva, previa, *, titularidad, empresa, ambiente):
     errores = previa.get("errors", {})
     if not isinstance(errores, dict):
         return "incierta"
+    if previa.get("is_validated") is False and (previa.get("number") or previa.get("cufe")):
+        return "incierta"
     rechazo = False
     for texto in errores.values():
         if not isinstance(texto, str):
             return "incierta"
-        regla = re.fullmatch(r"Regla: [A-Z0-9]+, (Rechazo|Notificación)(?:: .+)?", texto, re.I)
+        regla = re.fullmatch(r"Regla: [A-Z0-9]+, (Rechazo|Notificación)(?:: (.+))?", texto, re.I)
         if not regla:
             return "incierta"
-        rechazo |= regla[1].lower() == "rechazo"
+        # Lista cerrada de ejemplos. Ningún otro texto autoriza inferir una causa.
+        motivo = (regla[2] or "").casefold()
+        if regla[1].casefold() == "rechazo":
+            if motivo != "dato sintético inválido":
+                return "incierta"
+            rechazo = True
+        elif motivo not in ("", "aviso informativo", "sin rechazo"):
+            return "incierta"
     if previa.get("is_validated") is False:
-        return "rechazo propio" if rechazo else "pendiente propia"
+        return "error de datos confirmado" if rechazo else "pendiente propia"
     if rechazo:
         return "incierta"
     if previa.get("is_validated") is True and previa.get("number") and previa.get("cufe"):
@@ -65,7 +78,7 @@ def comparar(reserva, previa, *, titularidad, empresa, ambiente):
 
 CASOS = {
     "409": ("identica", "conflicto", "pendiente", "ausente", "ajena", "incierta",
-            "otra-rechazada", "notificacion", "otra-empresa", "sin-titularidad"),
+            "otra-rechazada", "procesada", "notificacion", "otra-empresa", "sin-titularidad"),
     "403": ("sin-permiso",),
     "402": ("sin-habilitacion",),
     "200": ("identica",),
@@ -74,19 +87,24 @@ CASOS = {
 
 def simular(estado, caso):
     evidencia = caso
-    if caso in ("identica", "conflicto", "pendiente", "otra-rechazada", "notificacion",
+    if caso in ("identica", "conflicto", "pendiente", "otra-rechazada", "procesada", "notificacion",
                 "otra-empresa", "sin-titularidad"):
         ruta = Path(__file__).resolve().parents[1] / "references" / "conciliacion.json"
         datos = json.loads(ruta.read_text(encoding="utf-8"))
         reserva, previa = datos["reserva"], datos["previa"]
         if caso == "conflicto":
             previa["linea"]["code_reference"] = "DEMO-B"
-        elif caso in ("pendiente", "otra-rechazada", "notificacion", "sin-titularidad"):
+        elif caso in ("pendiente", "otra-rechazada", "procesada", "notificacion", "sin-titularidad"):
             previa["is_validated"] = False
             previa.pop("number")
             previa.pop("cufe")
             if caso == "notificacion":
                 previa["errors"] = {"DEMO1": "Regla: DEMO1, Notificación: aviso informativo"}
+            elif caso == "procesada":
+                previa["errors"] = {
+                    "DEMO2": "Regla: DEMO2, Rechazo: dato sintético inválido",
+                    "DEMO3": "Regla: DEMO3, Rechazo: Documento procesado anteriormente.",
+                }
             elif caso in ("otra-rechazada", "sin-titularidad"):
                 # La referencia inicial está ausente. La candidata tiene su propia reserva.
                 reserva = dict(reserva, reference_code="DEMO-V-16")
