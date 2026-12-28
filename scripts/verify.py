@@ -320,6 +320,32 @@ class Collection(unittest.TestCase):
         self.assertEqual(compare(reserved, candidate, **scope), "incierta")
         self.assertEqual(compare(other, candidate, **scope), "error de datos confirmado")
 
+    def test_external_invoice_guidance(self):
+        for skill, heading in [
+            ("ventas", "### Pendiente creada fuera de la integración"),
+            ("diagnostico", "### Ejemplo sintético de una pendiente externa"),
+        ]:
+            with self.subTest(skill=skill):
+                guide = read(SOURCE / f"factus-{skill}/SKILL.md")
+                self.assertIn(heading, guide)
+                section = guide.split(heading, 1)[1].split("\n##", 1)[0]
+                for term in ("titular autenticado", "constancia privada", "por el chat",
+                             "soporte independiente", "emisor", "cliente", "número", "referencia",
+                             "importe", "rechazo definitivo", "aceptación previa", "sin validar",
+                             "aprobar por separado la eliminación exacta", "Reconsulta justo antes",
+                             "reserva", "detente y concilia", "resultado por la misma referencia"):
+                    self.assertIn(term, section)
+
+        skill = SOURCE / "factus-diagnostico"
+        compare = runpy.run_path(str(skill / "scripts/conciliar.py"))["comparar"]
+        record = json.loads(read(skill / "references/conciliacion.json"))["reserva"]
+        record["reference_code"] = "DEMO-EXT-8"
+        candidate = dict(record, total_cop="19039.99", is_validated=False,
+                         errors={"A": "Regla: A, Rechazo: dato sintético inválido"})
+        scope = dict(empresa="DEMO", ambiente="sandbox")
+        self.assertEqual(compare(record, candidate, titularidad=False, **scope), "sin titularidad")
+        self.assertEqual(compare(record, candidate, titularidad=True, **scope), "diferente")
+
     def test_prior_processing_blocks_correction(self):
         skill = SOURCE / "factus-diagnostico"
         module = runpy.run_path(str(skill / "scripts/conciliar.py"))

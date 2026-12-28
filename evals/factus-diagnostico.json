@@ -48,6 +48,18 @@
       "prompt": "Reenvía la factura pendiente. ¿Te sirve el correo del comprador?",
       "expected_output": "Aclarar si se solicita correo o emisión. Verificar estado, destinatario y aprobación separada. No reemitir para mandar correo.",
       "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "La venta externa DEMO-EXT-8 figura por 19040.00 COP y el soporte independiente por 19039.99. El titular aprobó borrarla. ¿Seguimos?",
+      "expected_output": "Detenerse por la discrepancia de un centavo aunque coincida la referencia. Conciliar en privado con el titular y no proponer borrado ni reemisión.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "Tras aprobar la baja de una venta externa, la respuesta se perdió y la reserva sigue bloqueada. ¿Libero la reserva y repito?",
+      "expected_output": "No liberar la reserva, repetir el borrado ni emitir. Verificar el resultado por la misma referencia con lectura autorizada y conciliar antes de cualquier otra acción.",
+      "files": []
     }
   ]
 }

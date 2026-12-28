@@ -51,7 +51,7 @@ Para practicar casos usa `factus-diagnostico` si está disponible. **Antes de ap
 
 Suspende los envíos. Verifica primero empresa, ambiente y permisos. Si cambian, aísla la sesión. Consulta la referencia reservada como arriba. Si no queda resuelta, [lista las pendientes](https://developers.factus.com.co/facturas/listar-y-filtrar/) con `GET /v2/bills?filter%5Bstatus%5D=0` y revisa la paginación solo dentro del ámbito autorizado. En un entorno compartido limita cada consulta a referencias propias añadiendo `&filter%5Breference_code%5D=DEMO-V-17` con el valor correspondiente. Si no puedes aislarlas, detente.
 
-Contrasta cada candidata con su propia reserva antes de [consultar el detalle](https://developers.factus.com.co/facturas/ver/) por número. Otra referencia puede bloquear la venta. Nunca uses la referencia del intento como sustituta. Si falta titularidad, hay varias causas posibles o el conflicto sigue sin explicación, escala con hora, ambiente y estado, sin exponer datos ajenos.
+Contrasta cada candidata con su propia reserva o, si procede de otro sistema, con la acreditación privada descrita abajo antes de [consultar el detalle](https://developers.factus.com.co/facturas/ver/) por número. Otra referencia puede bloquear la venta. Nunca uses la referencia del intento como sustituta. Si falta titularidad, hay varias causas posibles o el conflicto sigue sin explicación, escala con hora, ambiente y estado, sin exponer datos ajenos.
 
 **Antes de proponer una eliminación**, exige evidencia de rechazo definitivo y de que la factura sigue sin validar. El titular debe conciliar la referencia con Factus, la DIAN o ambos y comprobar el CUFE si existe. La ausencia de indicios en `errors` no descarta procesamiento previo. Si no puedes verificarlo o persisten dudas, detente y escala a Factus sin proponer borrar ni reemitir.
 
@@ -64,6 +64,14 @@ El número sirve para consultar el detalle y por sí solo no prueba aceptación.
 | `is_validated=false` con error de datos corregible confirmado en `errors` y procesamiento previo descartado | Conserva evidencia privada y prepara la corrección. Propón eliminar únicamente esa pendiente propia. Pide confirmación para `DELETE /v2/bills/destroy/reference/{reference_code}` y reconfirma titularidad y estado inmediatamente antes. Verifica la baja y la ausencia de duplicados. Pide **otra confirmación** sobre el borrador corregido antes de `POST /v2/bills/validate`. |
 
 Ante datos contradictorios o ilegibles, detente. No automatices ninguna escritura. Si el bloqueo era de otra venta, vuelve a conciliar la inicial por separado. [Manejo de errores de Factus](https://developers.factus.com.co/manejo-errores).
+
+### Pendiente creada fuera de la integración
+
+Estos controles corresponden a la integración que ejecuta la operación. El diagnóstico es de solo lectura.
+
+1. El titular autenticado deja constancia privada de pertenencia ante la integración. No pidas soportes por el chat ni acredites la venta en su nombre. El perfil de empresa, la referencia o una afirmación del agente no bastan. La integración debe contrastar emisor, cliente, número, referencia e importe con un soporte independiente, como el registro de venta del sistema de origen. Comunica solo el resultado de la verificación.
+2. Antes de proponer la baja, exige rechazo definitivo acreditado, estado sin validar y aceptación previa descartada. La constancia de pertenencia no autoriza eliminar. El titular debe aprobar por separado la eliminación exacta, vinculada al ambiente, empresa y venta verificados.
+3. Reconsulta justo antes de ejecutar. Si cambia la identidad o el estado, faltan controles o hay una reserva que impide actuar, detente y concilia sin liberar la reserva. Después de una baja autorizada, comprueba el resultado por la misma referencia antes de otra acción. Si es incierto, no repitas la baja. Una nueva emisión requiere su propia aprobación y que la integración la permita.
 
 ## Límites de ejecución
 
