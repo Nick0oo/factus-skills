@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import shutil
 import stat
+import sys
 
 SOURCE = Path(__file__).resolve().parents[1] / "skills"
 
@@ -40,6 +41,9 @@ def install(destination, names):
 
 
 if __name__ == "__main__":
+    # Una ruta Unicode debe poder imprimirse también con salida redirigida.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destino", type=Path)
     parser.add_argument("skills", nargs="*")

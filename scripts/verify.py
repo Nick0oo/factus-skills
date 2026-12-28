@@ -1,5 +1,6 @@
 """Pruebas locales de la colección, con Python 3.11+ y sin red."""
 import json
+import os
 from decimal import Decimal
 from pathlib import Path
 import re
@@ -542,6 +543,34 @@ class Collection(unittest.TestCase):
                     self.assertTrue(dest.is_relative_to(base) and dest.exists(), link)
             for obj in re.findall(r"```json\n(.*?)\n```", doc, re.S):
                 json.loads(obj)
+
+    def test_install_unicode_destination(self):
+        with TemporaryDirectory(dir=ROOT) as temp:
+            dest = Path(temp) / "Tienda 東京" / ".claude" / "skills"
+            foreign = dest / "otra-guia" / "SKILL.md"
+            foreign.parent.mkdir(parents=True)
+            foreign.write_bytes(b"local")
+
+            def run(*names):
+                return subprocess.run(
+                    [sys.executable, "-B", "-s", ROOT / "scripts/install.py", dest, *names],
+                    cwd=temp, capture_output=True, text=True, encoding="utf-8", timeout=10,
+                    env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+                )
+
+            self.assertEqual(run("factus-venta").returncode, 2)
+            self.assertEqual(list(dest.iterdir()), [foreign.parent])
+            result = run("--all")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(str(dest), result.stdout)
+            collision = run("--all")
+            self.assertEqual(collision.returncode, 2)
+            self.assertIn("Destino ocupado", collision.stderr)
+            self.assertIn(str(dest), collision.stderr)
+            self.assertEqual(foreign.read_bytes(), b"local")
+            for path in SOURCE.rglob("*"):
+                if path.is_file():
+                    self.assertEqual((dest / path.relative_to(SOURCE)).read_bytes(), path.read_bytes())
 
     def test_install_cli_first_use(self):
         guide = read(ROOT / "README.md")
