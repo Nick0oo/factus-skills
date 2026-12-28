@@ -32,7 +32,7 @@ Accept: application/json
 | 401 | Comprueba origen y renueva una sola vez en la sesión correcta. |
 | 402 o 403 | Comprueba suscripción o permisos. No pruebes credenciales de otro NIT. |
 | 404 | Revisa versión, prefijo e identificador esperado. |
-| 409 | Suspende reintentos y concilia únicamente la referencia propia. El conflicto por sí solo no identifica la factura pendiente. |
+| 409 | Suspende envíos y concilia la referencia y las pendientes autorizadas. El conflicto por sí solo no identifica la factura pendiente. |
 | 429 | Respeta `Retry-After` y la cuota compartida de 80 por minuto por usuario. Limita los reintentos. |
 | 500, 503 o timeout | Limita reintentos de lecturas con espera creciente. Para escrituras consulta primero el resultado y evita duplicar. En facturas solo reintenta con la misma referencia y cuerpo si está autorizado y no hay registro. |
 
@@ -47,6 +47,10 @@ python scripts/conciliar.py 409 pendiente
 python scripts/conciliar.py 409 ausente
 python scripts/conciliar.py 409 ajena
 python scripts/conciliar.py 409 incierta
+python scripts/conciliar.py 409 otra-rechazada
+python scripts/conciliar.py 409 notificacion
+python scripts/conciliar.py 409 otra-empresa
+python scripts/conciliar.py 409 sin-titularidad
 python scripts/conciliar.py 403 sin-permiso
 python scripts/conciliar.py 402 sin-habilitacion
 ```
@@ -58,7 +62,9 @@ Con `ausente` la consulta propia concluyó sin coincidencias. Solo usa `ajena` s
 - **Pago incorrecto.** Dos unidades netas de 8000.00, sin descuento e IVA supuesto del 19 %, dan 16000.00 + 3040.00. Si `payment_details[0].amount` es "19039.99", falta 0.01 COP. Detén el borrador y comprueba el reparto.
 - **IVA duplicado.** Si copias el bruto unitario 9520.00 en `items[0].price` y vuelves a aplicar el 19 %, obtienes 22657.60. Con la base neta confirmada de 8000.00 corresponden 19040.00. Revisa `taxes` antes de ajustar el pago.
 - **Duplicado.** Reserva la operación por empresa, ambiente y referencia y bloquea envíos concurrentes. Tras una respuesta incierta o un 409, con lectura autorizada usa [el filtro de referencia](https://developers.factus.com.co/facturas/listar-y-filtrar/) en `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17`, sustituyendo el ejemplo por la referencia propia codificada. Exige una única coincidencia exacta y contrasta el detalle propio con comprador, líneas, impuestos, pagos y total reservados. Solo recupera como validada si además tiene `is_validated=true`, número y CUFE. Nunca vuelvas a emitirla.
-- **409 sin coincidencia.** Un pendiente ajeno podría bloquear el ambiente. No lo des por confirmado ni consultes otras referencias. Ante un pendiente propio, diferencias, varias coincidencias o lectura fallida, detente igualmente. No borres, cambies la referencia ni reenvíes. Escala solo con los datos saneados indicados al inicio. La ausencia concluyente tras un timeout sin conflicto permite evaluar un reintento limitado con los mismos bytes, referencia y autorización vigente.
+- **409 sin resolver.** Antes de leer, verifica NIT, ambiente y permisos. Si cambiaron, aísla la sesión. Tras buscar la referencia, consulta `GET /v2/bills?filter%5Bstatus%5D=0` con paginación solo si el alcance está autorizado. En entornos compartidos restringe además por `filter[reference_code]` para cada reserva propia. Si no puedes aislarlas, detente. Acredita titularidad contra cada reserva antes de abrir detalles. Ante dudas, varias candidatas, conflicto sin causa o lecturas fallidas, escala sin revelar datos de terceros.
+- **Pendiente propia.** Lee los valores del objeto `errors` según el [manejo de errores](https://developers.factus.com.co/manejo-errores). Con `is_validated=false` y solo una notificación o sin rechazo, espera y reconsulta con límite. No elimines. Si los datos son ambiguos, detente.
+- **Otra referencia rechazada.** En `otra-rechazada` falta DEMO-V-17 y la pendiente propia DEMO-V-16 tiene un rechazo explícito e `is_validated=false`. Corrige el borrador de esa operación y conserva evidencia privada. Propón [eliminar la no validada](https://developers.factus.com.co/facturas/eliminar/) con confirmación humana para `DELETE /v2/bills/destroy/reference/{reference_code}`. Reconfirma empresa, titularidad y estado antes. Verifica la baja y descarta duplicados. Solicita otra aprobación para emitir el cuerpo corregido mediante `POST /v2/bills/validate`. Revisa DEMO-V-17 aparte. Nunca ejecutes estas acciones automáticamente.
 - **Sin habilitación.** Un 402 o 403 no identifica por sí solo la causa. Con permiso, confirma empresa y ambiente y revisa [GET /v2/subscriptions](https://developers.factus.com.co/suscripciones/suscripciones/) para el servicio y los permisos del operador por separado. Si falta habilitación, detente y deriva al administrador. No cambies de cuenta ni repitas la emisión.
 
 Entrega causa probable, evidencia, corrección mínima, prueba de regresión y criterio de reversión. Distingue hipótesis de confirmación.

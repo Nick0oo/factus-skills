@@ -41,10 +41,23 @@ Para preparar otra venta sustituye la referencia de demostración por la reserva
 
 ## Resolver un resultado incierto
 
-- Bloquea envíos concurrentes desde la reserva. Tras un timeout o 409 consulta `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17` con la referencia original codificada. Si hay una sola coincidencia exacta, compara identidad, líneas, impuestos, pagos, total y estado del detalle propio con lo reservado. Si coincide y se validó, recupera el resultado. Ante varias coincidencias, divergencia, pendiente o consulta fallida, escala sin reenviar.
+- Bloquea envíos concurrentes desde la reserva. Tras un timeout o 409 consulta `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17` con la referencia original codificada. Si hay una sola coincidencia exacta, compara identidad, líneas, impuestos, pagos, total y estado del detalle propio con lo reservado. Si coincide y se validó, recupera el resultado. Ante varias coincidencias, divergencia o consulta fallida, escala sin reenviar. Si está pendiente, aplica la tabla siguiente.
 - Solo tras un timeout sin conflicto, si la búsqueda concluyente no devuelve registro, permite un reintento acotado con **la misma referencia y los mismos bytes**, con autorización vigente para reintentar. Factus puede devolver la factura ya procesada. Si persiste la duda, deja el resultado indeterminado.
-- Ante 409 suspende los reintentos, incluso con cero coincidencias. Consulta únicamente la referencia propia como arriba. Un pendiente propio requiere revisión. Si falta, puede bloquear otra factura, especialmente en sandbox compartido. No amplíes la búsqueda, no copies identificadores del error ni abras o borres documentos ajenos. Escala al administrador con ambiente, hora, ruta sin parámetros, estado y correlación opaca. No cambies la referencia para eludir el bloqueo.
 - Comprueba `is_validated`, número y CUFE antes de anunciar éxito. Devuelve estado, referencia y comprobante privado. Para un envío posterior revisa destinatario y aprobación separada antes de `POST /v2/bills/{number}/send-email`.
+
+### Si aparece un 409
+
+Suspende los envíos. Verifica primero empresa, ambiente y permisos. Si cambian, aísla la sesión. Consulta la referencia reservada como arriba. Si no queda resuelta, [lista las pendientes](https://developers.factus.com.co/facturas/listar-y-filtrar/) con `GET /v2/bills?filter%5Bstatus%5D=0` y revisa la paginación solo dentro del ámbito autorizado. En un entorno compartido limita cada consulta a referencias propias añadiendo `&filter%5Breference_code%5D=DEMO-V-17` con el valor correspondiente. Si no puedes aislarlas, detente.
+
+Contrasta cada candidata con su propia reserva antes de [consultar el detalle](https://developers.factus.com.co/facturas/ver/) por número. Otra referencia puede bloquear la venta. Nunca uses la referencia del intento como sustituta. Si falta titularidad, hay varias causas posibles o el conflicto sigue sin explicación, escala con hora, ambiente y estado, sin exponer datos ajenos.
+
+| Evidencia comprobada | Decisión |
+| --- | --- |
+| Validada e idéntica | Recupera el comprobante de esa operación. Una notificación informativa no invalida la factura. |
+| `is_validated=false` sin rechazo explícito | Espera y vuelve a consultar con límite. No elimines. Si persiste la demora, solo plantea repetir el cuerpo y la referencia originales con aprobación humana específica. |
+| `is_validated=false` con rechazo explícito en los valores de `errors` | Conserva evidencia privada y prepara la corrección. Propón eliminar únicamente esa pendiente propia. Pide confirmación para `DELETE /v2/bills/destroy/reference/{reference_code}` y reconfirma titularidad y estado inmediatamente antes. Verifica la baja y la ausencia de duplicados. Pide **otra confirmación** sobre el borrador corregido antes de `POST /v2/bills/validate`. |
+
+Ante datos contradictorios o ilegibles, detente. No automatices ninguna escritura. Si el bloqueo era de otra venta, vuelve a conciliar la inicial por separado. [Manejo de errores de Factus](https://developers.factus.com.co/manejo-errores).
 
 ## Límites de ejecución
 

@@ -232,7 +232,7 @@ class Collection(unittest.TestCase):
             simulator = "factus-diagnostico/scripts/conciliar.py"
             cases = execute(simulator)
             self.assertEqual(cases.returncode, 0, cases.stderr)
-            self.assertEqual(len(cases.stdout.splitlines()), 9)
+            self.assertEqual(len(cases.stdout.splitlines()), 13)
             for status, case, expected in [
                 ("409", "identica", "sin repetir la emisión"),
                 ("409", "conflicto", "Conflicto de contenido"),
@@ -240,6 +240,10 @@ class Collection(unittest.TestCase):
                 ("409", "ausente", "sin coincidencia propia"),
                 ("409", "ajena", "sin abrir, borrar ni reenviar"),
                 ("409", "incierta", "indeterminado"),
+                ("409", "otra-rechazada", "otra aprobación"),
+                ("409", "notificacion", "Esperar y reconsultar"),
+                ("409", "otra-empresa", "aislar la sesión"),
+                ("409", "sin-titularidad", "sin abrir detalles"),
                 ("403", "sin-permiso", "permisos"),
                 ("402", "sin-habilitacion", "suscripción"),
             ]:
@@ -249,6 +253,10 @@ class Collection(unittest.TestCase):
                     self.assertEqual(len(result.stdout.splitlines()), 1)
                     self.assertTrue(result.stdout.startswith(f"{status} {case} | "))
                     self.assertIn(expected, result.stdout)
+                    self.assertNotIn("DEMO-", result.stdout)
+                    self.assertNotIn("Regla:", result.stdout)
+                    if case != "otra-rechazada":
+                        self.assertNotIn("Proponer eliminar", result.stdout)
             self.assertIn("identica", execute(simulator, "--help").stdout)
             for args in [("409",), ("409", "otro"), ("403", "identica"), ("409", "ajena", "extra")]:
                 self.assertEqual(execute(simulator, *args).returncode, 2)
@@ -273,6 +281,38 @@ class Collection(unittest.TestCase):
         ]:
             with self.subTest(evidence=evidence):
                 self.assertIn(expected, diagnose(*evidence))
+
+    def test_pending_invoice_evidence(self):
+        skill = SOURCE / "factus-diagnostico"
+        compare = runpy.run_path(str(skill / "scripts/conciliar.py"))["comparar"]
+        data = json.loads(read(skill / "references/conciliacion.json"))
+        reserved, previous = data["reserva"], data["previa"]
+        scope = dict(titularidad=True, empresa="DEMO", ambiente="sandbox")
+        notice = {"A": "Regla: A, Notificación: sin rechazo"}
+        rejected = {"B": "Regla: B, Rechazo: dato inválido"}
+        for validated, errors, expected in [
+            (True, notice, "validada idéntica"),
+            (True, rejected, "incierta"),
+            (False, notice, "pendiente propia"),
+            (False, {}, "pendiente propia"),
+            (False, notice | rejected, "rechazo propio"),
+            (False, {"B": "sin rechazo"}, "incierta"),
+            (False, {"B": ["Rechazo"]}, "incierta"),
+            ("false", rejected, "incierta"),
+        ]:
+            with self.subTest(validated=validated, errors=errors):
+                record = dict(previous, is_validated=validated, errors=errors)
+                self.assertEqual(compare(reserved, record, **scope), expected)
+        for change, expected in [
+            (dict(empresa="OTRA"), "otra empresa"),
+            (dict(ambiente="produccion"), "otra empresa"),
+            (dict(titularidad=None), "sin titularidad"),
+        ]:
+            self.assertEqual(compare(reserved, None, **(scope | change)), expected)
+        other = dict(reserved, reference_code="DEMO-V-16")
+        candidate = dict(other, is_validated=False, errors=rejected)
+        self.assertEqual(compare(reserved, candidate, **scope), "incierta")
+        self.assertEqual(compare(other, candidate, **scope), "rechazo propio")
 
     def test_inventory(self):
         guide = read(ROOT / "README.md")
