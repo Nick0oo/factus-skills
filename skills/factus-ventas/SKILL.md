@@ -53,6 +53,10 @@ Suspende los envíos. Verifica primero empresa, ambiente y permisos. Si cambian,
 
 Contrasta cada candidata con su propia reserva antes de [consultar el detalle](https://developers.factus.com.co/facturas/ver/) por número. Otra referencia puede bloquear la venta. Nunca uses la referencia del intento como sustituta. Si falta titularidad, hay varias causas posibles o el conflicto sigue sin explicación, escala con hora, ambiente y estado, sin exponer datos ajenos.
 
+**Antes de proponer una eliminación**, exige evidencia de rechazo definitivo y de que la factura sigue sin validar. El titular debe conciliar la referencia con Factus, la DIAN o ambos y comprobar el CUFE si existe. La ausencia de indicios en `errors` no descarta procesamiento previo. Si no puedes verificarlo o persisten dudas, detente y escala a Factus sin proponer borrar ni reemitir.
+
+El número sirve para consultar el detalle y por sí solo no prueba aceptación. El simulador de `factus-diagnostico` se detiene si una pendiente tiene número o CUFE porque sin red no puede contrastarlos con el estado real.
+
 | Evidencia comprobada | Decisión |
 | --- | --- |
 | Validada e idéntica | Recupera el comprobante de esa operación. Una notificación informativa no invalida la factura. |

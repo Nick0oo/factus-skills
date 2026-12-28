@@ -40,6 +40,8 @@ Accept: application/json
 
 **Prioridad ante un 409.** Revisa todas las reglas antes de elegir una acción. Si alguna sugiere documento procesado anteriormente, duplicado, registrado, ya validado o hay señales contradictorias, detente aunque figure `is_validated=false` junto a errores de datos. Un rechazo genérico tampoco basta. Conserva evidencia privada, comprueba el CUFE y el estado ante la DIAN por una vía autorizada y escala a Factus. Sin borrar, reintentar ni reemitir. No compartas el CUFE ni mensajes completos en el chat.
 
+**Antes de proponer una eliminación**, exige que el titular concilie la referencia con Factus, la DIAN o ambos y compruebe el CUFE si existe. Debe acreditar el rechazo definitivo y confirmar que la factura sigue sin validar. La ausencia de indicios en `errors` no descarta procesamiento previo. Si falta evidencia o persisten dudas, detente y escala a Factus sin proponer borrar ni reemitir.
+
 ## Casos de factura para reproducir sin red
 
 Desde esta carpeta, con Python 3.11+, ejecuta [el simulador](scripts/conciliar.py) sin argumentos para ver todos los casos o elige uno. Usa `--help` para consultar las combinaciones.
@@ -61,6 +63,8 @@ python scripts/conciliar.py 402 sin-habilitacion
 ```
 
 Compara [la reserva y la factura previa sintéticas](references/conciliacion.json). Son resúmenes locales con un marcador de CUFE ficticio. El estado HTTP corresponde al intento original y la evidencia a la conciliación posterior. En `identica` la previa validada coincide y se recupera sin repetir la emisión. En `conflicto` cambia el artículo aunque el importe coincida. En `pendiente` falta validación. Ambos casos bloquean la operación.
+
+El simulador se detiene si una pendiente con `is_validated=false` ya tiene número o CUFE. La asignación de un número no prueba aceptación. El ejercicio funciona sin red y no puede verificar esos identificadores ni resolver el estado real. En `otra-rechazada` se supone que el titular ya confirmó el rechazo definitivo y el estado no validado.
 
 Con `ausente` la consulta propia concluyó sin coincidencias. Solo usa `ajena` si un administrador ya confirmó otro pendiente sin revelar sus datos. Con `incierta` la lectura no permite concluir. Ninguno de estos casos autoriza reenvíos ni borrados.
 

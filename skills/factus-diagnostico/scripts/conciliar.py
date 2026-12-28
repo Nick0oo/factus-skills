@@ -15,7 +15,7 @@ def diagnosticar(estado, coincidencia, habilitado=None):
         return ("Esperar y reconsultar con límite sin borrar ni reenviar. Solo ante demora confirmada "
                 "y sin indicios de duplicado, plantear un reintento con la misma referencia y cuerpo "
                 "originales y aprobación humana específica.")
-    if coincidencia in ("incierta", "rechazo propio", "diferente"):
+    if coincidencia in ("incierta", "diferente"):
         aviso = "Conflicto de contenido. " if coincidencia == "diferente" else ""
         return aviso + ("Resultado indeterminado. Conservar evidencia privada, comprobar CUFE y estado "
                 "ante la DIAN por vía autorizada y escalar a Factus sin borrar ni reemitir.")
