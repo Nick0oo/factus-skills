@@ -91,7 +91,7 @@ def validar(venta, fecha_base=None):
             raise ValueError("Usa una fecha base válida YYYY-MM-DD que admita 30 días más") from None
         if pago["due_date"] != vence:
             raise ValueError(f"payment_details.due_date: se esperaba {vence}")
-        plazo = f" | vence {vence} | sin correo"
+        plazo = f" | vence {vence}"
     with localcontext() as contexto:
         contexto.prec = 48
         precio = decimal(item["price"], "items.price")
@@ -105,7 +105,7 @@ def validar(venta, fecha_base=None):
         total = base + iva
         if decimal(pago["amount"], "payment_details.amount") != total:
             raise ValueError(f"payment_details.amount: se esperaba {total:.2f} COP")
-        return f"Borrador local COP | base {base:.2f} | IVA {iva:.2f} | total {total:.2f}{plazo} | sin emitir"
+        return f"Borrador local COP | base {base:.2f} | IVA {iva:.2f} | total {total:.2f}{plazo} | sin correo | sin emitir"
 
 
 if __name__ == "__main__":

@@ -5,6 +5,8 @@ from pathlib import Path
 import re
 import sys
 
+RESPUESTA_DUDOSA = ("timeout", 500, 503)
+
 
 def diagnosticar(estado, coincidencia, habilitado=None):
     if estado == 402 or estado == 403 or habilitado is False:
@@ -32,8 +34,11 @@ def diagnosticar(estado, coincidencia, habilitado=None):
         return "Pendiente ajena. Escalar sin abrir, borrar ni reenviar documentos."
     if estado == 409 and coincidencia == "ausente":
         return "409 sin coincidencia propia ni causa confirmada. Escalar sin consultar datos ajenos ni reenviar."
-    if estado == "timeout" and coincidencia == "ausente" and habilitado is True:
-        return "Revisar autorización de reintento, referencia y cuerpo originales. No enviar."
+    if estado in RESPUESTA_DUDOSA and coincidencia == "ausente" and habilitado is True:
+        return ("Simulación con consulta concluyente sin registro. Revisar autorización humana vigente "
+                "y específica. Solo si la integración lo permite, sin conflicto, indicios de duplicado "
+                "ni reserva bloqueante, evaluar como máximo un reintento con la misma referencia "
+                "y los mismos bytes. No enviar automáticamente.")
     return "Resultado indeterminado. Detener sin reenviar."
 
 
@@ -83,6 +88,8 @@ def comparar(reserva, previa, *, titularidad, empresa, ambiente):
 
 
 CASOS = {
+    **{str(estado): ("ausente", "incierta", "identica", "conflicto", "pendiente", "procesada")
+       for estado in RESPUESTA_DUDOSA},
     "409": ("identica", "conflicto", "pendiente", "ausente", "ajena", "incierta",
             "otra-rechazada", "procesada", "notificacion", "otra-empresa", "sin-titularidad"),
     "403": ("sin-permiso",),
@@ -92,6 +99,7 @@ CASOS = {
 
 
 def simular(estado, caso):
+    codigo = estado if estado == "timeout" else int(estado)
     evidencia = caso
     if caso in ("identica", "conflicto", "pendiente", "otra-rechazada", "procesada", "notificacion",
                 "otra-empresa", "sin-titularidad"):
@@ -102,7 +110,7 @@ def simular(estado, caso):
             previa["linea"]["code_reference"] = "DEMO-B"
         elif caso in ("pendiente", "otra-rechazada", "procesada", "notificacion", "sin-titularidad"):
             if not identificadores_del_ejemplo(previa):
-                return f"{estado} {caso} | {diagnosticar(int(estado), 'incierta')}"
+                return f"{estado} {caso} | {diagnosticar(codigo, 'incierta')}"
             previa["is_validated"] = False
             previa.pop("number")
             previa.pop("cufe")
@@ -120,7 +128,9 @@ def simular(estado, caso):
                 previa["errors"] = {"DEMO2": "Regla: DEMO2, Rechazo: dato sintético inválido"}
         evidencia = comparar(reserva, previa, titularidad=caso != "sin-titularidad",
                              empresa="OTRA" if caso == "otra-empresa" else "DEMO", ambiente="sandbox")
-    decision = diagnosticar(int(estado), evidencia)
+    # Solo este escenario presupone servicio habilitado. No concede autorización.
+    habilitado = True if codigo in RESPUESTA_DUDOSA and caso == "ausente" else None
+    decision = diagnosticar(codigo, evidencia, habilitado)
     if caso == "otra-rechazada" and evidencia == "error de datos confirmado":
         decision = ("Simulación: DEMO-V-17 no aparece. Se presupone que el titular acreditó "
                     "la reserva propia de DEMO-V-16, su rechazo definitivo y su estado sin validar, "

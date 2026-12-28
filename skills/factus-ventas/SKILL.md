@@ -29,7 +29,7 @@ Desde la carpeta de esta skill ejecuta el [verificador local](scripts/validar.py
 python scripts/validar.py
 ```
 
-Resultado esperado: `Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | sin emitir`.
+Resultado esperado: `Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | sin correo | sin emitir`.
 
 ### Crédito a 30 días, sin correo ni emisión
 
@@ -57,8 +57,8 @@ Para preparar otra venta sustituye la referencia de demostración por la reserva
 
 ## Resolver un resultado incierto
 
-- Bloquea envíos concurrentes desde la reserva. Tras un timeout o 409 consulta `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17` con la referencia original codificada. Si hay una sola coincidencia exacta, compara identidad, líneas, impuestos, pagos, total y estado del detalle propio con lo reservado. Si coincide y se validó, recupera el resultado. Ante varias coincidencias, divergencia o consulta fallida, escala sin reenviar. Si está pendiente, aplica la tabla siguiente.
-- Solo tras un timeout sin conflicto, si la búsqueda concluyente no devuelve registro, permite un reintento acotado con **la misma referencia y los mismos bytes**, con autorización vigente para reintentar. Factus puede devolver la factura ya procesada. Si persiste la duda, deja el resultado indeterminado.
+- Bloquea envíos concurrentes desde la reserva. Tras un timeout, 500, 503 o 409 consulta `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17` con la referencia original codificada. Si hay una sola coincidencia exacta, compara identidad, líneas, impuestos, pagos, total y estado del detalle propio con lo reservado. Si coincide y se validó, recupera el resultado. Ante varias coincidencias, divergencia o consulta fallida, escala sin reenviar. Si está pendiente, aplica la tabla siguiente.
+- Tras un timeout, 500 o 503, solo si la consulta confirma la ausencia del registro, descarta conflictos, duplicados y reservas bloqueantes. Si la integración lo permite, plantea como máximo un reintento con **la misma referencia y los mismos bytes** y aprobación humana específica vigente. Nunca lo ejecutes automáticamente. Si persiste la duda, detente.
 - Comprueba `is_validated`, número y CUFE antes de anunciar éxito. Devuelve estado, referencia y comprobante privado. Para [reenviar por correo](https://developers.factus.com.co/facturas/enviar-correo/) verifica destinatario y aprobación separada. Usa `POST /v2/bills/{number}/send-email` con el destinatario autorizado en el campo `email` del cuerpo JSON, sin repetir la emisión.
 
 ### Si aparece un 409

@@ -57,6 +57,18 @@ La venta DEMO-EXT-8 se creó fuera de la integración. El diagnóstico es de sol
 Desde esta carpeta, con Python 3.11+, ejecuta [el simulador](scripts/conciliar.py) sin argumentos para ver todos los casos o elige uno. Usa `--help` para consultar las combinaciones.
 
 ```sh
+python scripts/conciliar.py timeout ausente
+python scripts/conciliar.py 500 incierta
+python scripts/conciliar.py 503 identica
+```
+
+Tras una emisión con `timeout`, `500` o `503`, bloquea envíos simultáneos y consulta la referencia original en la misma empresa y ambiente. El segundo argumento representa la evidencia posterior. Cada estado admite `ausente`, `incierta`, `identica`, `conflicto`, `pendiente` y `procesada`.
+
+En estos tres estados, `ausente` supone servicio habilitado y una consulta concluyente sin registro. Solo si la integración lo permite, sin conflicto, indicios de duplicado ni reserva bloqueante, plantea como máximo un reintento con la misma referencia y los mismos bytes, sujeto a aprobación humana específica vigente. Una lectura fallida es `incierta`. Detente y escala. Si la factura es idéntica y está validada, recupera el comprobante sin emitir otra vez. El simulador no consulta ni transmite.
+
+Para practicar conflictos y permisos, usa estos casos.
+
+```sh
 python scripts/conciliar.py 409 identica
 python scripts/conciliar.py 409 conflicto
 python scripts/conciliar.py 409 pendiente

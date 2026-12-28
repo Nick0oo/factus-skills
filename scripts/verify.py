@@ -215,7 +215,8 @@ class Collection(unittest.TestCase):
             result = execute(tool)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(),
-                             "Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | sin emitir")
+                             "Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | sin correo | sin emitir")
+            self.assertIn(result.stdout.strip(), read(dest / "factus-ventas/SKILL.md"))
             copy = Path(temp) / "copia.json"
             example = read(dest / "factus-ventas/references/venta.json")
             for path, value, diagnostic in [
@@ -283,7 +284,34 @@ class Collection(unittest.TestCase):
             simulator = "factus-diagnostico/scripts/conciliar.py"
             cases = execute(simulator)
             self.assertEqual(cases.returncode, 0, cases.stderr)
-            self.assertEqual(len(cases.stdout.splitlines()), 14)
+            decisions = dict(line.split(" | ", 1) for line in cases.stdout.splitlines())
+            self.assertEqual(len(decisions), 32)
+            diagnosis = read(dest / "factus-diagnostico/SKILL.md")
+            for status in ("timeout", "500", "503"):
+                for case, expected in [
+                    ("ausente", "consulta concluyente sin registro"),
+                    ("incierta", "indeterminado"),
+                    ("identica", "sin repetir la emisión"),
+                    ("conflicto", "Conflicto de contenido"),
+                    ("pendiente", "Esperar y reconsultar"),
+                    ("procesada", "sin borrar ni reemitir"),
+                ]:
+                    with self.subTest(status=status, case=case):
+                        decision = decisions[f"{status} {case}"]
+                        self.assertIn(expected, decision)
+                        self.assertNotIn("Proponer eliminar", decision)
+                        if case == "ausente":
+                            for condition in ("autorización humana vigente", "integración lo permite",
+                                              "reserva bloqueante", "máximo un reintento",
+                                              "misma referencia y los mismos bytes", "No enviar automáticamente"):
+                                self.assertIn(condition, decision)
+                self.assertEqual(execute(simulator, status, "otra-rechazada").returncode, 2)
+            for status, case in (("timeout", "ausente"), ("500", "incierta"), ("503", "identica")):
+                self.assertIn(f"python scripts/conciliar.py {status} {case}", diagnosis)
+                single = execute(simulator, status, case)
+                self.assertEqual(single.returncode, 0, single.stderr)
+                key = f"{status} {case}"
+                self.assertEqual(single.stdout.strip(), f"{key} | {decisions[key]}")
             for status, case, expected in [
                 ("409", "identica", "sin repetir la emisión"),
                 ("409", "conflicto", "Conflicto de contenido"),
@@ -343,11 +371,14 @@ class Collection(unittest.TestCase):
             ((200, "diferente"), "indeterminado"),
             ((402, "ausente"), "suscripción"),
             ((403, "ausente"), "permisos"),
-            (("timeout", "ausente", False), "Detener"),
-            (("timeout", "ausente", True), "Revisar autorización"),
         ]:
             with self.subTest(evidence=evidence):
                 self.assertIn(expected, diagnose(*evidence))
+        for status in ("timeout", 500, 503):
+            self.assertIn("Revisar autorización", diagnose(status, "ausente", True))
+            for enabled in (False, None, 1):
+                with self.subTest(status=status, enabled=enabled):
+                    self.assertIn("Detener", diagnose(status, "ausente", enabled))
 
     def test_pending_invoice_evidence(self):
         skill = SOURCE / "factus-diagnostico"
