@@ -4,6 +4,8 @@ from decimal import Decimal
 from pathlib import Path
 import re
 import runpy
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -146,6 +148,74 @@ class Collection(unittest.TestCase):
         for invalid in ("", "1e2", "NaN", "2.001", "1,00", "-4", " 3", "1.", 3.1):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 amount(invalid)
+
+    def test_installed_invoice_tools(self):
+        with TemporaryDirectory(dir=ROOT) as temp:
+            dest = Path(temp) / "proyecto de prueba" / ".agents" / "skills"
+            install(dest, ["factus-ventas", "factus-diagnostico"])
+
+            def execute(tool, *args):
+                return subprocess.run(
+                    [sys.executable, "-I", "-X", "utf8", dest / tool, *args],
+                    cwd=temp, capture_output=True, text=True, encoding="utf-8", timeout=10,
+                )
+
+            tool = "factus-ventas/scripts/validar.py"
+            result = execute(tool)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(),
+                             "Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | sin emitir")
+            copy = Path(temp) / "copia.json"
+            example = read(dest / "factus-ventas/references/venta.json")
+            for path, value, diagnostic in [
+                (("payment_details", 0, "amount"), "19039.99", "19040.00"),
+                (("items", 0, "price"), "9520.00", "22657.60"),
+                (("items", 0, "price"), "0.01", "centavo"),
+                (("items", 0, "price"), "8e3", "decimal"),
+                (("items", 0, "taxes", 0, "rate"), "0.00", "IVA"),
+                (("items", 0, "taxes", 0, "code"), "04", "IVA"),
+                (("items", 0, "taxes"), [], "taxes"),
+                (("send_email",), True, "send_email"),
+                (("prepayment_details",), [], "fuera del ejemplo"),
+                (("customer", "names"), "DATO-OCULTO", "customer"),
+            ]:
+                with self.subTest(path=path, value=value):
+                    invoice = json.loads(example)
+                    target = invoice
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = value
+                    copy.write_text(json.dumps(invoice), encoding="utf-8")
+                    result = execute(tool, copy)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(diagnostic, result.stderr)
+                    self.assertNotIn("DATO-OCULTO", result.stderr)
+            copy.write_text('{"document":"01","document":"01"}', encoding="utf-8")
+            self.assertIn("duplicada", execute(tool, copy).stderr)
+            invoice = json.loads(example)
+            invoice["items"][0]["quantity"] = "1"
+            invoice["payment_details"][0]["amount"] = "9520.00"
+            copy.write_text(json.dumps(invoice), encoding="utf-8")
+            self.assertIn("total 9520.00", execute(tool, copy).stdout)
+            cases = execute("factus-diagnostico/scripts/conciliar.py")
+            self.assertEqual(cases.returncode, 0, cases.stderr)
+            self.assertEqual(len(cases.stdout.splitlines()), 5)
+
+    def test_invoice_reconciliation(self):
+        diagnose = runpy.run_path(str(SOURCE / "factus-diagnostico/scripts/conciliar.py"))["diagnosticar"]
+        for evidence, expected in [
+            ((200, "validada idéntica"), "Recuperar"),
+            ((409, "pendiente propia"), "sin borrar ni reenviar"),
+            ((409, "ausente", True), "sin consultar datos ajenos ni reenviar"),
+            ((409, "incierta"), "indeterminado"),
+            ((200, "diferente"), "indeterminado"),
+            ((402, "ausente"), "suscripción"),
+            ((403, "ausente"), "permisos"),
+            (("timeout", "ausente", False), "Detener"),
+            (("timeout", "ausente", True), "Revisar autorización"),
+        ]:
+            with self.subTest(evidence=evidence):
+                self.assertIn(expected, diagnose(*evidence))
 
     def test_inventory(self):
         guide = read(ROOT / "README.md")

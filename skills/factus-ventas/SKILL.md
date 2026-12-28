@@ -21,11 +21,25 @@ Accept: application/json
 Content-Type: application/json
 ```
 
+## Comprobar el borrador sin red
+
+Desde la carpeta de esta skill ejecuta el [verificador local](scripts/validar.py) con Python 3.11+ solo si te piden comprobar el ejemplo. No requiere cuenta ni dependencias.
+
+```sh
+python scripts/validar.py
+```
+
+Resultado esperado: `Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | sin emitir`.
+
+Para ensayar cambios guarda una copia sintética local y ejecuta `python scripts/validar.py copia.json`. El ejercicio admite una línea, unidad 94, estándar 999, IVA 01 al 19 %, sin descuentos, contado en efectivo y [consumidor final](https://developers.factus.com.co/facturas/ejemplos/estandar-consumidor-final/). Con una unidad de 8000.00 cambia también el pago a 9520.00. Si dejas 19040.00 debe fallar. Otros perfiles requieren su propio cálculo. El resultado local no acredita habilitación, unicidad de referencia ni aceptación de Factus.
+
+Para preparar otra venta sustituye la referencia de demostración por la reservada para la operación, el cliente por el comprador correcto y cada línea y pago por los datos confirmados. Verifica el rango, el régimen aplicable y el correo antes de presentar el borrador. Nunca transmitas el ejemplo.
+
 ## Resolver un resultado incierto
 
-- Tras timeout bloquea envíos concurrentes. Consulta `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17` con la referencia original y compara identidad, líneas, impuestos, pagos, total y estado con lo reservado. Si se validó, recupera el resultado. Si hay divergencia, pendiente o falla la consulta, escala sin reenviar.
-- Si la búsqueda concluyente no devuelve registro, permite un reintento acotado con **la misma referencia y los mismos bytes**, solo con autorización vigente para reintentar. Factus puede devolver la factura ya procesada. Si persiste la duda, deja el resultado indeterminado.
-- Ante 409 determina qué documento bloquea. Nunca borres por defecto. `DELETE /v2/bills/destroy/reference/{reference_code}` solo para una factura identificada como no validada, con autorización independiente y evidencia conservada. Una validada requiere evaluar una nota.
+- Bloquea envíos concurrentes desde la reserva. Tras un timeout o 409 consulta `GET /v2/bills?filter%5Breference_code%5D=DEMO-V-17` con la referencia original codificada. Si hay una sola coincidencia exacta, compara identidad, líneas, impuestos, pagos, total y estado del detalle propio con lo reservado. Si coincide y se validó, recupera el resultado. Ante varias coincidencias, divergencia, pendiente o consulta fallida, escala sin reenviar.
+- Solo tras un timeout sin conflicto, si la búsqueda concluyente no devuelve registro, permite un reintento acotado con **la misma referencia y los mismos bytes**, con autorización vigente para reintentar. Factus puede devolver la factura ya procesada. Si persiste la duda, deja el resultado indeterminado.
+- Ante 409 suspende los reintentos, incluso con cero coincidencias. Consulta únicamente la referencia propia como arriba. Un pendiente propio requiere revisión. Si falta, puede bloquear otra factura, especialmente en sandbox compartido. No amplíes la búsqueda, no copies identificadores del error ni abras o borres documentos ajenos. Escala al administrador con ambiente, hora, ruta sin parámetros, estado y correlación opaca. No cambies la referencia para eludir el bloqueo.
 - Comprueba `is_validated`, número y CUFE antes de anunciar éxito. Devuelve estado, referencia y comprobante privado. Para un envío posterior revisa destinatario y aprobación separada antes de `POST /v2/bills/{number}/send-email`.
 
 ## Límites de ejecución

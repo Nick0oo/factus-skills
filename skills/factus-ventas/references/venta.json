@@ -5,11 +5,9 @@
   "send_email": false,
   "customer": {
     "identification_document_code": "13",
-    "identification": "00000000",
+    "identification": "22222222222",
     "legal_organization_code": "2",
-    "names": "Cliente Sintético",
-    "country_code": "CO",
-    "municipality_code": "11001"
+    "names": "Consumidor Final"
   },
   "items": [
     {

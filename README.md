@@ -39,6 +39,17 @@ Espera una consulta GET con fechas de creación y estado 1, tres ventas únicas 
 
 Para comprobar la instalación de notas, abre una sesión en `tienda` y pide «Usa $factus-notas. Sin red ni envíos, abre el ejemplo de crédito con referencia y comprueba el ajuste de FV7». Debe encontrar el [JSON completo](skills/factus-notas/references/credito-con-referencia.json) y calcular una reducción de 3570.00 COP. Si solo puedes adjuntar texto, incluye también el JSON. Si falta el ejemplo, comprueba que `references/` esté junto a `SKILL.md` dentro de `factus-notas/`.
 
+## Comprobar una factura sin red
+
+Desde la raíz del repositorio, con Python 3.11+ y sin instalar dependencias, revisa la [venta sintética](skills/factus-ventas/references/venta.json) y reproduce [los casos de diagnóstico](skills/factus-diagnostico/SKILL.md).
+
+```sh
+python skills/factus-ventas/scripts/validar.py
+python skills/factus-diagnostico/scripts/conciliar.py
+```
+
+Espera una base de 16000.00 COP, IVA de 3040.00 y total de 19040.00. El segundo comando muestra cómo responder ante un duplicado, un pendiente propio, un posible bloqueo ajeno, una consulta fallida y falta de habilitación. Ambos funcionan también desde las carpetas instaladas. Consulta la [guía de preparación](skills/factus-ventas/SKILL.md) para probar una copia con un pago incorrecto.
+
 ## Trabajar con datos reales
 
 - Comienza en local. El [sandbox público](https://developers.factus.com.co/buenas-practicas/preguntas-frecuentes/) es compartido. Usa identidades ficticias. No introduzcas claves ni documentos reales en el chat.
