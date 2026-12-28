@@ -1,6 +1,6 @@
 ---
 name: factus-ventas
-description: Prepara, comprueba y, solo con autorización, emite ventas en Factus v2. Úsala para revisar importes, gestionar un timeout de emisión, conflictos 409 o duplicados.
+description: Prepara y comprueba ventas en Factus v2. Gestiona la emisión y el reenvío por correo con autorización separada. Revisa importes, demoras, conflictos 409 y duplicados.
 license: MIT
 ---
 
@@ -60,7 +60,7 @@ El número sirve para consultar el detalle y por sí solo no prueba aceptación.
 | Evidencia comprobada | Decisión |
 | --- | --- |
 | Validada e idéntica | Recupera el comprobante de esa operación. Una notificación informativa no invalida la factura. |
-| `is_validated=false` sin rechazo explícito | Espera y vuelve a consultar con límite. No elimines. Si persiste la demora, solo plantea repetir el cuerpo y la referencia originales con aprobación humana específica. |
+| `is_validated=false` sin rechazo explícito | Espera y reconsulta con límite. No elimines. Solo ante demora confirmada de la DIAN, sin indicios de duplicado, si la integración lo permite y ninguna reserva lo bloquea, plantea como máximo un reintento con la misma referencia y el cuerpo idéntico. Exige aprobación humana específica. Nunca reintentes automáticamente. |
 | `is_validated=false` con error de datos corregible confirmado en `errors` y procesamiento previo descartado | Conserva evidencia privada y prepara la corrección. Propón eliminar únicamente esa pendiente propia. Pide confirmación para `DELETE /v2/bills/destroy/reference/{reference_code}` y reconfirma titularidad y estado inmediatamente antes. Verifica la baja y la ausencia de duplicados. Pide **otra confirmación** sobre el borrador corregido antes de `POST /v2/bills/validate`. |
 
 Ante datos contradictorios o ilegibles, detente. No automatices ninguna escritura. Si el bloqueo era de otra venta, vuelve a conciliar la inicial por separado. [Manejo de errores de Factus](https://developers.factus.com.co/manejo-errores).

@@ -2,6 +2,36 @@
 
 Colección comunitaria original en español, con [licencia MIT](LICENSE). Los avisos de copyright corresponden a Ren Tech y a los colaboradores de factus-skills. Es independiente de Factus y de la DIAN. No requiere MCP, SDK, cuenta ni un lenguaje concreto para preparar consultas, revisar contratos o trabajar con ejemplos sintéticos.
 
+## Instalar las 11 skills
+
+Desde la raíz del repositorio, con Python 3.11+ en Windows, macOS o Linux, elige **un** comando para tu cliente. El ejemplo usa un proyecto hermano llamado `tienda`. Ajusta la ruta y usa una carpeta de skills vacía o nueva.
+
+**[Codex](https://developers.openai.com/codex/skills/)**
+
+```sh
+python scripts/install.py ../tienda/.agents/skills --all
+```
+
+**[Claude Code](https://code.claude.com/docs/en/skills)**
+
+```sh
+python scripts/install.py ../tienda/.claude/skills --all
+```
+
+### Ampliar una instalación parcial
+
+Si ya instalaste `factus-acceso`, `factus-listados` y `factus-notas` en Codex, añade ventas y diagnóstico por nombre.
+
+```sh
+python scripts/install.py ../tienda/.agents/skills factus-ventas factus-diagnostico
+```
+
+Para Claude Code cambia el destino a `../tienda/.claude/skills`. Incluye solo los nombres que falten. Si alguna carpeta solicitada ya existe, el instalador se detiene antes de copiar y conserva tus archivos. Por eso `--all` no completa una instalación parcial.
+
+Si Python se llama `py -3` o `python3` en tu sistema, usa ese comando. Elige una ruta de destino sin enlaces simbólicos ni uniones. El instalador no sustituye carpetas existentes. Revisa cualquier versión previa y guarda una copia antes de actualizar. Para desinstalar, retira únicamente las carpetas que instalaste. Abre una sesión nueva y menciona la skill por nombre.
+
+Cada subcarpeta de `skills/` funciona por separado. Copia la carpeta completa a la raíz de skills del cliente compatible con [Agent Skills](https://agentskills.io/specification). Para redistribuir, incluye la licencia. Si tu asistente solo admite texto, adjunta el `SKILL.md` elegido y pide seguir sus instrucciones. No incluyas secretos.
+
 ## Elegir el flujo
 
 | Skill | Prueba de entrada |
@@ -17,19 +47,6 @@ Colección comunitaria original en español, con [licencia MIT](LICENSE). Los av
 | [Revisar nómina electrónica](skills/factus-nomina/SKILL.md) | Revisa una nómina sintética con devengos 1500, deducciones 200 y neto 1299. |
 | [Revisar rangos de numeración](skills/factus-rangos/SKILL.md) | El rango va de 1 a 100 y current es 100. ¿Cuántos quedan? |
 | [Crear y conciliar recaudos Pay](skills/factus-pay/SKILL.md) | Prepara un QR de 19040 COP que expire en 20 minutos. |
-
-## Instalar una o varias
-
-Cada subcarpeta de `skills/` funciona por separado. Copia la carpeta completa a la raíz de skills del cliente compatible con [Agent Skills](https://agentskills.io/specification). Para redistribuir, incluye la licencia. Si tu asistente solo admite texto, adjunta el `SKILL.md` elegido y pide seguir sus instrucciones. No incluyas secretos.
-
-Desde este repositorio, con Python 3.11+ en Windows, macOS o Linux, el instalador acepta una carpeta de destino y los nombres elegidos. Ajusta el destino al proyecto de trabajo y al cliente. Por ejemplo, para un proyecto hermano llamado `tienda` puedes usar la carpeta de [Codex](https://developers.openai.com/codex/skills/) o la de [Claude Code](https://code.claude.com/docs/en/skills).
-
-```sh
-python scripts/install.py ../tienda/.agents/skills factus-acceso factus-listados factus-notas
-python scripts/install.py ../tienda/.claude/skills --all
-```
-
-Si Python se llama `py -3` o `python3` en tu sistema, usa ese comando. Elige una ruta de destino sin enlaces simbólicos ni uniones. El instalador no sustituye carpetas existentes. Revisa cualquier versión previa y guarda una copia antes de actualizar. Para desinstalar, retira únicamente las carpetas que instalaste. Abre una sesión nueva y menciona la skill por nombre.
 
 ## Primer ejercicio
 

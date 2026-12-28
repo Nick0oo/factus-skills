@@ -112,7 +112,13 @@ def simular(estado, caso):
                 previa["errors"] = {"DEMO2": "Regla: DEMO2, Rechazo: dato sintético inválido"}
         evidencia = comparar(reserva, previa, titularidad=caso != "sin-titularidad",
                              empresa="OTRA" if caso == "otra-empresa" else "DEMO", ambiente="sandbox")
-    return f"{estado} {caso} | {diagnosticar(int(estado), evidencia)}"
+    decision = diagnosticar(int(estado), evidencia)
+    if caso == "otra-rechazada" and evidencia == "error de datos confirmado":
+        decision = ("Simulación: DEMO-V-17 no aparece. Se presupone que el titular acreditó "
+                    "la reserva propia de DEMO-V-16, su rechazo definitivo y su estado sin validar, "
+                    "y descartó procesamiento previo. Corregir solo DEMO-V-16. "
+                    f"{decision} Conciliar DEMO-V-17 por separado.")
+    return f"{estado} {caso} | {decision}"
 
 
 if __name__ == "__main__":

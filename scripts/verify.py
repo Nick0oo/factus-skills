@@ -254,9 +254,14 @@ class Collection(unittest.TestCase):
                     self.assertEqual(len(result.stdout.splitlines()), 1)
                     self.assertTrue(result.stdout.startswith(f"{status} {case} | "))
                     self.assertIn(expected, result.stdout)
-                    self.assertNotIn("DEMO-", result.stdout)
                     self.assertNotIn("Regla:", result.stdout)
-                    if case != "otra-rechazada":
+                    if case == "otra-rechazada":
+                        for part in ("DEMO-V-17 no aparece", "Se presupone que el titular",
+                                     "reserva propia", "rechazo definitivo", "sin validar",
+                                     "Corregir solo DEMO-V-16", "Conciliar DEMO-V-17 por separado"):
+                            self.assertIn(part, result.stdout)
+                    else:
+                        self.assertNotIn("DEMO-", result.stdout)
                         self.assertNotIn("Proponer eliminar", result.stdout)
             self.assertIn("identica", execute(simulator, "--help").stdout)
             for args in [("409",), ("409", "otro"), ("403", "identica"), ("409", "ajena", "extra")]:
@@ -349,7 +354,15 @@ class Collection(unittest.TestCase):
             self.assertIn(term, diagnosis.splitlines()[2])
         self.assertIn("factus-diagnostico", read(SOURCE / "factus-listados/SKILL.md"))
         self.assertIn("correo", diagnosis)
-        for doc in (diagnosis, read(SOURCE / "factus-ventas/SKILL.md")):
+        sales = read(SOURCE / "factus-ventas/SKILL.md")
+        self.assertIn("reenvío por correo", sales.splitlines()[2])
+        delay = next(line for line in sales.splitlines() if "demora confirmada" in line).split("|")[2].strip()
+        self.assertIn(delay, diagnosis)
+        for term in ("reconsulta", "sin indicios de duplicado", "integración lo permite",
+                     "ninguna reserva", "máximo un reintento", "misma referencia", "cuerpo idéntico",
+                     "aprobación humana específica", "Nunca reintentes automáticamente"):
+            self.assertIn(term, delay)
+        for doc in (diagnosis, sales):
             for term in ("procesado anteriormente", "CUFE", "escala a Factus",
                          "GET /v2/bills?filter%5Breference_code%5D=",
                          "GET /v2/bills?filter%5Bstatus%5D=0",
@@ -403,6 +416,36 @@ class Collection(unittest.TestCase):
                     self.assertTrue(dest.is_relative_to(base) and dest.exists(), link)
             for obj in re.findall(r"```json\n(.*?)\n```", doc, re.S):
                 json.loads(obj)
+
+    def test_install_cli_first_use(self):
+        guide = read(ROOT / "README.md")
+        initial = {"factus-acceso", "factus-listados", "factus-notas"}
+        extra = ["factus-ventas", "factus-diagnostico"]
+        with TemporaryDirectory(dir=ROOT) as temp:
+            def run(dest, *names, expected=0):
+                result = subprocess.run(
+                    [sys.executable, "-I", "-X", "utf8", ROOT / "scripts/install.py", dest, *names],
+                    cwd=temp, capture_output=True, text=True, encoding="utf-8", timeout=10,
+                )
+                self.assertEqual(result.returncode, expected, result.stderr)
+
+            for client in (".agents", ".claude"):
+                self.assertIn(f"python scripts/install.py ../tienda/{client}/skills --all", guide)
+                full = Path(temp) / "tienda" / client / "skills"
+                full.mkdir(parents=True)
+                run(full, "--all")
+                self.assertEqual({p.name for p in full.iterdir()}, {p.name for p in SOURCE.glob("factus-*")})
+
+            self.assertIn("python scripts/install.py ../tienda/.agents/skills " + " ".join(extra), guide)
+            partial = Path(temp) / "tienda parcial" / ".agents" / "skills"
+            run(partial, *sorted(initial))
+            marker = partial / "factus-notas/SKILL.md"
+            marker.write_text("edición local", encoding="utf-8")
+            run(partial, "--all", expected=2)
+            self.assertEqual({p.name for p in partial.iterdir()}, initial)
+            run(partial, *extra)
+            self.assertEqual({p.name for p in partial.iterdir()}, initial | set(extra))
+            self.assertEqual(read(marker), "edición local")
 
     def test_install(self):
         names = sorted(p.name for p in SOURCE.iterdir())
