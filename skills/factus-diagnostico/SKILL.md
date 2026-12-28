@@ -74,7 +74,7 @@ python scripts/conciliar.py 402 sin-habilitacion
 
 Compara [la reserva y la factura previa sintéticas](references/conciliacion.json). Son resúmenes locales con un marcador de CUFE ficticio. El estado HTTP corresponde al intento original y la evidencia a la conciliación posterior. En `identica` la previa validada coincide y se recupera sin repetir la emisión. En `conflicto` cambia el artículo aunque el importe coincida. En `pendiente` falta validación. Ambos casos bloquean la operación.
 
-El simulador se detiene si una pendiente con `is_validated=false` ya tiene número o CUFE. La asignación de un número no prueba aceptación. El ejercicio funciona sin red y no puede verificar esos identificadores ni resolver el estado real. En `otra-rechazada` se supone que el titular ya confirmó el rechazo definitivo y el estado no validado.
+El simulador reconoce únicamente el número y el marcador de CUFE del ejemplo validado. Para una pendiente con `is_validated=false` exige que ambos campos estén ausentes. Incluso un campo vacío o nulo deja el resultado indeterminado. La asignación de un número no prueba aceptación. El ejercicio funciona sin red y no puede verificar esos identificadores ni resolver el estado real. En `otra-rechazada` se supone que el titular ya confirmó el rechazo definitivo y el estado no validado.
 
 Con `ausente` la consulta propia concluyó sin coincidencias. Solo usa `ajena` si un administrador ya confirmó otro pendiente sin revelar sus datos. Con `incierta` la lectura no permite concluir. Ninguno de estos casos autoriza reenvíos ni borrados.
 

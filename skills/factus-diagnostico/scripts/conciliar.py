@@ -13,8 +13,9 @@ def diagnosticar(estado, coincidencia, habilitado=None):
         return "Recuperar el comprobante propio sin repetir la emisión."
     if coincidencia == "pendiente propia":
         return ("Esperar y reconsultar con límite sin borrar ni reenviar. Solo ante demora confirmada "
-                "y sin indicios de duplicado, plantear un reintento con la misma referencia y cuerpo "
-                "originales y aprobación humana específica.")
+                "y sin indicios de duplicado, si la integración lo permite y ninguna reserva lo bloquea, "
+                "plantear como máximo un reintento con la misma referencia y cuerpo originales "
+                "y aprobación humana específica. Nunca reintentar automáticamente.")
     if coincidencia in ("incierta", "diferente"):
         aviso = "Conflicto de contenido. " if coincidencia == "diferente" else ""
         return aviso + ("Resultado indeterminado. Conservar evidencia privada, comprobar CUFE y estado "
@@ -36,6 +37,11 @@ def diagnosticar(estado, coincidencia, habilitado=None):
     return "Resultado indeterminado. Detener sin reenviar."
 
 
+def identificadores_del_ejemplo(previa):
+    """Comprueba los marcadores de la simulación, sin validar documentos reales."""
+    return previa.get("number") == "DEMO-FV17" and previa.get("cufe") == "MARCADOR-SINTETICO"
+
+
 def comparar(reserva, previa, *, titularidad, empresa, ambiente):
     if not empresa or not ambiente or (empresa, ambiente) != (reserva.get("empresa"), reserva.get("ambiente")):
         return "otra empresa"
@@ -50,7 +56,7 @@ def comparar(reserva, previa, *, titularidad, empresa, ambiente):
     errores = previa.get("errors", {})
     if not isinstance(errores, dict):
         return "incierta"
-    if previa.get("is_validated") is False and (previa.get("number") or previa.get("cufe")):
+    if previa.get("is_validated") is False and ("number" in previa or "cufe" in previa):
         return "incierta"
     rechazo = False
     for texto in errores.values():
@@ -71,7 +77,7 @@ def comparar(reserva, previa, *, titularidad, empresa, ambiente):
         return "error de datos confirmado" if rechazo else "pendiente propia"
     if rechazo:
         return "incierta"
-    if previa.get("is_validated") is True and previa.get("number") and previa.get("cufe"):
+    if previa.get("is_validated") is True and identificadores_del_ejemplo(previa):
         return "validada idéntica"
     return "incierta"
 
@@ -95,6 +101,8 @@ def simular(estado, caso):
         if caso == "conflicto":
             previa["linea"]["code_reference"] = "DEMO-B"
         elif caso in ("pendiente", "otra-rechazada", "procesada", "notificacion", "sin-titularidad"):
+            if not identificadores_del_ejemplo(previa):
+                return f"{estado} {caso} | {diagnosticar(int(estado), 'incierta')}"
             previa["is_validated"] = False
             previa.pop("number")
             previa.pop("cufe")

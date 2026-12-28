@@ -91,6 +91,18 @@ class Collection(unittest.TestCase):
         instructions = doc.split("```http", 1)[0]
         self.assertRegex(instructions, r"(?i)borrador[^\n]*`payment_details\[\]\.amount`")
         self.assertIn("aprobación humana", instructions)
+        for phrase in ("booleano JSON explícito", "send_email=false", "send_email=true",
+                       "Aprobar la emisión no autoriza el correo inicial",
+                       "titular autoriza expresamente y por separado", "destinatario verificado"):
+            self.assertIn(phrase, instructions)
+        skill = SOURCE / "factus-ventas"
+        validate = runpy.run_path(str(skill / "scripts/validar.py"))["validar"]
+        for name, start in (("venta", None), ("venta-credito", "2026-12-27")):
+            invoice = json.loads(read(skill / f"references/{name}.json"))
+            self.assertIs(invoice.pop("send_email"), False)
+            for override in [{}, *({"send_email": v} for v in (True, 0, None, "false", [], {}))]:
+                with self.subTest(name=name, override=override), self.assertRaisesRegex(ValueError, "send_email"):
+                    validate(invoice | override, start)
 
     def test_credit_note_with_reference(self):
         skill = SOURCE / "factus-notas"
@@ -307,6 +319,16 @@ class Collection(unittest.TestCase):
                 self.assertEqual(execute(simulator, *args).returncode, 2)
             evidence = dest / "factus-diagnostico/references/conciliacion.json"
             records = json.loads(read(evidence))
+            for field, value in (("number", True), ("cufe", " "), ("number", []), ("cufe", False)):
+                invalid = records | {"previa": records["previa"] | {field: value}}
+                evidence.write_text(json.dumps(invalid), encoding="utf-8")
+                for case in ("identica", "otra-rechazada"):
+                    with self.subTest(field=field, value=value, case=case):
+                        result = execute(simulator, "409", case)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn("indeterminado", result.stdout)
+                        self.assertNotIn("Recuperar", result.stdout)
+                        self.assertNotIn("Proponer eliminar", result.stdout)
             del records["previa"]["cufe"]
             evidence.write_text(json.dumps(records), encoding="utf-8")
             self.assertIn("indeterminado", execute(simulator, "409", "identica").stdout)
@@ -335,6 +357,12 @@ class Collection(unittest.TestCase):
         scope = dict(titularidad=True, empresa="DEMO", ambiente="sandbox")
         notice = {"A": "Regla: A, Notificación: sin rechazo"}
         rejected = {"B": "Regla: B, Rechazo: dato sintético inválido"}
+        for key in ("number", "cufe"):
+            for value in (True, False, None, 0, 17, [], ["x"], {}, "", " ", "\t", "\u200b",
+                          "false", "otro", previous[key] + " "):
+                for source in (previous, dict(reserved, is_validated=False, errors=rejected)):
+                    with self.subTest(key=key, value=value, validated=source["is_validated"]):
+                        self.assertEqual(compare(reserved, source | {key: value}, **scope), "incierta")
         for validated, errors, expected in [
             (True, notice, "validada idéntica"),
             (True, rejected, "incierta"),
@@ -410,7 +438,9 @@ class Collection(unittest.TestCase):
                         self.assertNotIn("Proponer eliminar", decision)
                         self.assertNotIn(text, decision)
         decision = module["diagnosticar"](409, "pendiente propia")
-        for part in ("demora confirmada", "misma referencia y cuerpo", "aprobación humana específica"):
+        for part in ("demora confirmada", "misma referencia y cuerpo", "aprobación humana específica",
+                     "máximo un reintento", "integración lo permite", "ninguna reserva lo bloquea",
+                     "Nunca reintentar automáticamente"):
             self.assertIn(part, decision)
 
     def test_invoice_guidance(self):
