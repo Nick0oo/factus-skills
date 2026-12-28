@@ -497,6 +497,26 @@ class Collection(unittest.TestCase):
                          "POST /v2/bills/validate"):
                 self.assertIn(term, doc)
 
+    def test_provider_contract_guidance(self):
+        for name in ("nomina", "rangos"):
+            doc = read(SOURCE / f"factus-{name}/SKILL.md")
+            for term in ("tipo JSON", "entero", "cadena", "numbering_range_id",
+                         "/nomina/crear-y-validar/", "/nota-ajuste-nomina/crear-y-validar/"):
+                self.assertIn(term, doc)
+        payroll = read(SOURCE / "factus-nomina/SKILL.md")
+        for term in ("403", "no demuestra falta de paquete", "GET /v2/subscriptions", "permisos de emisión"):
+            self.assertIn(term, payroll)
+        ranges = read(SOURCE / "factus-rangos/SKILL.md")
+        for term in ("404", "no demuestra que falten rangos activos", "asociados al software",
+                     "GET /v2/numbering-ranges/dian", "filter[is_active]=1"):
+            self.assertIn(term, ranges)
+        for name in ("ventas", "diagnostico"):
+            doc = read(SOURCE / f"factus-{name}/SKILL.md")
+            self.assertIn("no descarta validación previa ni autoriza una baja", doc)
+            self.assertIn("validated_at", doc)
+        support = read(SOURCE / "factus-soporte/SKILL.md")
+        self.assertIn("Nunca pruebes versiones ejecutando borrados", support)
+
     def test_inventory(self):
         guide = read(ROOT / "README.md")
         groups = {p.stem for p in (ROOT / "evals").glob("*.json")}

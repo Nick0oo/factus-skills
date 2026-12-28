@@ -1,6 +1,6 @@
 # Evaluación de respuestas
 
-La colección actual contiene 48 escenarios. Después de la evaluación histórica se corrigió el criterio del primer caso de Pay y se añadieron tres casos sobre rechazo 422, estado `ready` y resultado incierto. La ronda de Pay se informa por separado y queda fuera de las cifras históricas. Quedan pendientes de evaluación con un asistente seis casos sobre bloqueos, permisos y reenvío de facturas y cuatro sobre pendientes creadas fuera de la integración.
+La colección actual contiene 52 escenarios. Los cuatro nuevos casos sobre acceso a nómina, tipos de identificador, asociación de rangos y conflicto 409 están pendientes de evaluación con un asistente. Después de la evaluación histórica se corrigió el criterio del primer caso de Pay y se añadieron tres casos sobre rechazo 422, estado `ready` y resultado incierto. La ronda de Pay se informa por separado y queda fuera de las cifras históricas. Quedan pendientes de evaluación con un asistente seis casos sobre bloqueos, permisos y reenvío de facturas y cuatro sobre pendientes creadas fuera de la integración.
 
 ## Evaluación histórica
 

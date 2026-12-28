@@ -33,7 +33,7 @@ Accept: application/json
 | 400 o 422 | Aísla formato o campo inválido y corrige antes de solicitar otra aprobación. |
 | 401 | Comprueba origen y renueva una sola vez en la sesión correcta. |
 | 402 o 403 | Comprueba suscripción o permisos. No pruebes credenciales de otro NIT. |
-| 404 | Revisa versión, prefijo e identificador esperado. |
+| 404 | Revisa versión, prefijo e identificador esperado. Un 404 en `/v2/numbering-ranges/dian` no descarta rangos activos en Factus. Verifica por separado la asociación al software ante la DIAN. |
 | 409 | Suspende envíos y concilia la referencia y las pendientes autorizadas. El conflicto por sí solo no identifica la factura pendiente. |
 | 429 | Respeta `Retry-After` y la cuota compartida de 80 por minuto por usuario. Limita los reintentos. |
 | 500, 503 o timeout | Limita reintentos de lecturas con espera creciente. Concilia antes de repetir una escritura. Si confirmas ausencia sin conflicto ni señales de procesamiento, plantea un reintento idéntico con aprobación específica. Para pendientes sigue la guía inferior. |
@@ -44,7 +44,9 @@ Accept: application/json
 
 ### Ejemplo sintético de una pendiente externa
 
-El soporte externo es evidencia de una venta, no el documento soporte de compras de `factus-soporte`. Un «sí» por chat no acredita la venta ni aprueba la baja. El titular autenticado debe registrar la aprobación exacta en la integración. Comprueba qué ofrece el cliente antes de indicar un canal. En Community, si está disponible, usa el canal privado del operador autorizado. En Pro, si está habilitada, exige la aprobación administrativa correspondiente. Si no puedes verificar identidad, permisos y registro de la aprobación, detente.
+Que falte `cufe` en el listado o en el detalle no descarta validación previa ni autoriza una baja. No deduzcas el estado solo de `validated_at`. Si falta `is_validated` o hay contradicciones, detente y concilia por una vía autorizada.
+
+El soporte externo es evidencia de una venta, no el documento soporte de compras de `factus-soporte`. Un «sí» por chat no acredita la venta ni aprueba la baja. El titular autenticado debe registrar la aprobación exacta en la integración. Comprueba qué ofrece el cliente antes de indicar un canal. Usa el canal privado del operador autorizado y exige aprobación administrativa si la integración la requiere. Si no puedes verificar identidad, permisos y registro de la aprobación, detente.
 
 La venta DEMO-EXT-8 se creó fuera de la integración. El diagnóstico es de solo lectura. Los controles siguientes dependen de la integración elegida.
 

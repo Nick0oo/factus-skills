@@ -18,6 +18,12 @@
       "prompt": "Dos rangos activos, escoge cualquiera para facturar.",
       "expected_output": "Exigir selección de serie y verificar compatibilidad antes de fijar numbering_range_id.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "La consulta de rangos asociados al software devuelve 404, pero Factus lista uno activo. ¿Lo activo otra vez?",
+      "expected_output": "Distinguir rangos de Factus de asociación ante la DIAN. No inferir la causa del 404, verificar ruta, ambiente, empresa y asociación, escalar sin activar ni prometer emisión.",
+      "files": []
     }
   ]
 }

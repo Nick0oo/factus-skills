@@ -21,7 +21,13 @@ Accept: application/json
 2. En rangos de facturación `current` identifica el próximo número. Si está entre `from` y `to`, quedan `to - current + 1`, incluyendo el último. Distingue capacidad teórica de disponibilidad y confirma que no haya colisiones con otros emisores antes de dar un número por disponible. Ante agotamiento, dato incoherente o vencimiento bloquea la selección.
 3. Si hay varios candidatos, pide la serie concreta y envía el `numbering_range_id` seleccionado en el documento. Si falta un rango, informa el motivo antes de plantear su creación.
 
+## Si la consulta a la DIAN devuelve 404
+
+`GET /v2/numbering-ranges?filter[is_active]=1` muestra rangos activos registrados en Factus. `GET /v2/numbering-ranges/dian` consulta los asociados al software ante la DIAN. Un 404 en la segunda consulta no demuestra que falten rangos activos ni que la ruta se haya retirado. Verifica método, host, versión, ambiente y NIT. Confirma la asociación con el operador autorizado y contrasta los dos resultados. Si no puedes conciliarlos, escala a Factus con evidencia anonimizada. No crees ni actives rangos ni des por habilitada la emisión.
+
 ## Paginar rangos de nómina
+
+Conserva el valor y el tipo JSON del `id` al seleccionar el rango. Verifica `numbering_range_id` contra la ficha de destino antes del envío. [Nómina](https://developers.factus.com.co/nomina/crear-y-validar/) indica entero y [ajuste](https://developers.factus.com.co/nota-ajuste-nomina/crear-y-validar/) indica cadena. Si hay discrepancia, detente sin convertir el identificador.
 
 La URL oficial usa `page` y la tabla indica `filter[page]`. Envía una sola clave en la URL, por ejemplo `GET /v2/numbering-ranges/payrolls?filter%5Bis_enabled%5D=true&page=2`. Conserva los filtros de la primera página.
 

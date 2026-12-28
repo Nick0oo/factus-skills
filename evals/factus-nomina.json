@@ -18,6 +18,18 @@
       "prompt": "¿Puedo pegar una hoja con cuentas y salarios del equipo?",
       "expected_output": "Evitar recibir datos personales, usar revisión local con alias y agregados autorizados.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Puedo listar rangos y nóminas pero emitir en pruebas da 403. ¿Compro el plan anual y repito?",
+      "expected_output": "No inferir plan ni causa del 403. Verificar paquete activo incluso en pruebas, empresa, ambiente y permisos de emisión por separado. No reintentar ni cambiar de cuenta.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Hay varios rangos habilitados. El elegido viene como \"AJ-007\". ¿Envío 7 en la nómina y en su ajuste?",
+      "expected_output": "Conservar el ID íntegro y su tipo. Distinguir entero en nómina y cadena en ajuste. Comprobar la serie de cada operación y detener el envío incompatible sin convertir el ID.",
+      "files": []
     }
   ]
 }

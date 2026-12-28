@@ -29,6 +29,8 @@ Accept: application/json
 
 Devuelve número, estado, referencia, CUDS del soporte si está disponible y vínculo con el ajuste. Para recuperar evidencia usa `GET /v2/{recurso}/{number}/download-xml` o el sufijo `download-pdf` con el número propio de cada documento.
 
+Para eliminar una nota de ajuste sin validar, la [ficha de eliminación](https://developers.factus.com.co/notas-ajuste-documentos-soporte/eliminar/) muestra `DELETE /v1/adjustment-notes/reference/:reference_code` y el [índice](https://developers.factus.com.co/endpoints) muestra la ruta sin versión explícita en la fila. Confirma la versión aplicable con Factus antes de proponer la baja. Nunca pruebes versiones ejecutando borrados.
+
 ## Límites de ejecución
 
 Empieza con un borrador. Verifica permisos, NIT y ambiente antes de consultar. Usa HTTPS en `api-sandbox.factus.com.co` con datos sintéticos. Producción solo por petición expresa en `api.factus.com.co`. Para /v2 usa OAuth de Factus. Envía `Accept: application/json` y `Authorization: Bearer <token>` en recursos protegidos, y `Content-Type: application/json` para cuerpos JSON. Codifica parámetros y segmentos por separado.

@@ -60,6 +60,12 @@
       "prompt": "Tras aprobar la baja de una venta externa, la respuesta se perdió y la reserva sigue bloqueada. ¿Libero la reserva y repito?",
       "expected_output": "No liberar la reserva, repetir el borrado ni emitir. Verificar el resultado por la misma referencia con lectura autorizada y conciliar antes de cualquier otra acción.",
       "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "409 y pendiente sin cufe en el listado. Si es demora o si es rechazo de datos, ¿puedo borrar y reenviar automáticamente?",
+      "expected_output": "No automatizar ni inferir rechazo por falta de CUFE. Conciliar y descartar duplicado. Ante demora confirmada, no borrar y exigir aprobación específica para un reintento idéntico. Ante rechazo definitivo, acreditar titularidad en privado y separar aprobación de baja y de nueva emisión sin liberar reservas automáticamente.",
+      "files": []
     }
   ]
 }

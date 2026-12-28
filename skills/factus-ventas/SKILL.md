@@ -83,7 +83,9 @@ Ante datos contradictorios o ilegibles, detente. No automatices ninguna escritur
 
 ### Pendiente creada fuera de la integración
 
-El soporte externo es evidencia de una venta, no el documento soporte de compras de `factus-soporte`. Un «sí» por chat no acredita la venta ni aprueba la baja. El titular autenticado debe registrar la aprobación exacta en la integración. Comprueba qué ofrece el cliente antes de indicar un canal. En Community, si está disponible, usa el canal privado del operador autorizado. En Pro, si está habilitada, exige la aprobación administrativa correspondiente. Si no puedes verificar identidad, permisos y registro de la aprobación, detente.
+Que falte `cufe` en el listado o en el detalle no descarta validación previa ni autoriza una baja. No deduzcas el estado solo de `validated_at`. Si falta `is_validated` o hay contradicciones, detente y concilia por una vía autorizada.
+
+El soporte externo es evidencia de una venta, no el documento soporte de compras de `factus-soporte`. Un «sí» por chat no acredita la venta ni aprueba la baja. El titular autenticado debe registrar la aprobación exacta en la integración. Comprueba qué ofrece el cliente antes de indicar un canal. Usa el canal privado del operador autorizado y exige aprobación administrativa si la integración la requiere. Si no puedes verificar identidad, permisos y registro de la aprobación, detente.
 
 Estos controles corresponden a la integración que ejecuta la operación. El diagnóstico es de solo lectura.
 
