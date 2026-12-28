@@ -156,7 +156,7 @@ class Collection(unittest.TestCase):
 
             def execute(tool, *args):
                 return subprocess.run(
-                    [sys.executable, "-I", "-X", "utf8", dest / tool, *args],
+                    [sys.executable, "-I", "-X", "utf8=0", dest / tool, *args],
                     cwd=temp, capture_output=True, text=True, encoding="utf-8", timeout=10,
                 )
 
@@ -169,8 +169,11 @@ class Collection(unittest.TestCase):
             example = read(dest / "factus-ventas/references/venta.json")
             for path, value, diagnostic in [
                 (("payment_details", 0, "amount"), "19039.99", "19040.00"),
-                (("items", 0, "price"), "9520.00", "22657.60"),
-                (("items", 0, "price"), "0.01", "centavo"),
+                (("items", 0, "price"), "9520.00", "8000.00 COP netos"),
+                (("items", 0, "price"), "0.01", "items.price"),
+                (("reference_code",), "TIENDA-1", "sintética DEMO-"),
+                (("numbering_range_id",), 7, "numbering_range_id"),
+                (("customer", "identification"), "222222222222", "customer"),
                 (("items", 0, "price"), "8e3", "decimal"),
                 (("items", 0, "taxes", 0, "rate"), "0.00", "IVA"),
                 (("items", 0, "taxes", 0, "code"), "04", "IVA"),
@@ -190,6 +193,35 @@ class Collection(unittest.TestCase):
                     self.assertEqual(result.returncode, 2)
                     self.assertIn(diagnostic, result.stderr)
                     self.assertNotIn("DATO-OCULTO", result.stderr)
+                    self.assertNotIn("22657.60", result.stderr)
+            invoice = json.loads(example)
+            invoice["items"][0]["price"] = "9520.00"
+            invoice["payment_details"][0]["amount"] = "22657.60"
+            copy.write_text(json.dumps(invoice), encoding="utf-8-sig")
+            result = execute(tool, copy)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("ya incluye IVA", result.stderr)
+            self.assertNotIn("22657.60", result.stderr)
+            for group, key in [
+                ((), "document"), (("customer",), "names"), (("items", 0), "price"),
+                (("items", 0, "taxes", 0), "rate"), (("payment_details", 0), "amount"),
+            ]:
+                with self.subTest(missing=key):
+                    record = json.loads(example)
+                    target = record
+                    for part in group:
+                        target = target[part]
+                    target["extra"] = target.pop(key)
+                    copy.write_text(json.dumps(record), encoding="utf-8")
+                    result = execute(tool, copy)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("faltan " + key, result.stderr)
+                    self.assertIn("sobran campos fuera del ejemplo: extra", result.stderr)
+            copy.write_text("[" * 200000 + "]" * 200000, encoding="utf-8")
+            result = execute(tool, copy)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("anidamiento excesivo", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
             copy.write_text('{"document":"01","document":"01"}', encoding="utf-8")
             self.assertIn("duplicada", execute(tool, copy).stderr)
             invoice = json.loads(example)
@@ -197,9 +229,34 @@ class Collection(unittest.TestCase):
             invoice["payment_details"][0]["amount"] = "9520.00"
             copy.write_text(json.dumps(invoice), encoding="utf-8")
             self.assertIn("total 9520.00", execute(tool, copy).stdout)
-            cases = execute("factus-diagnostico/scripts/conciliar.py")
+            simulator = "factus-diagnostico/scripts/conciliar.py"
+            cases = execute(simulator)
             self.assertEqual(cases.returncode, 0, cases.stderr)
-            self.assertEqual(len(cases.stdout.splitlines()), 5)
+            self.assertEqual(len(cases.stdout.splitlines()), 9)
+            for status, case, expected in [
+                ("409", "identica", "sin repetir la emisión"),
+                ("409", "conflicto", "Conflicto de contenido"),
+                ("409", "pendiente", "sin borrar ni reenviar"),
+                ("409", "ausente", "sin coincidencia propia"),
+                ("409", "ajena", "sin abrir, borrar ni reenviar"),
+                ("409", "incierta", "indeterminado"),
+                ("403", "sin-permiso", "permisos"),
+                ("402", "sin-habilitacion", "suscripción"),
+            ]:
+                with self.subTest(case=case):
+                    result = execute(simulator, status, case)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(len(result.stdout.splitlines()), 1)
+                    self.assertTrue(result.stdout.startswith(f"{status} {case} | "))
+                    self.assertIn(expected, result.stdout)
+            self.assertIn("identica", execute(simulator, "--help").stdout)
+            for args in [("409",), ("409", "otro"), ("403", "identica"), ("409", "ajena", "extra")]:
+                self.assertEqual(execute(simulator, *args).returncode, 2)
+            evidence = dest / "factus-diagnostico/references/conciliacion.json"
+            records = json.loads(read(evidence))
+            del records["previa"]["cufe"]
+            evidence.write_text(json.dumps(records), encoding="utf-8")
+            self.assertIn("indeterminado", execute(simulator, "409", "identica").stdout)
 
     def test_invoice_reconciliation(self):
         diagnose = runpy.run_path(str(SOURCE / "factus-diagnostico/scripts/conciliar.py"))["diagnosticar"]

@@ -1,0 +1,25 @@
+{
+  "reserva": {
+    "ambiente": "sandbox",
+    "empresa": "DEMO",
+    "reference_code": "DEMO-V-17",
+    "comprador": "Consumidor Final",
+    "linea": {"code_reference": "DEMO-A", "quantity": "2.00", "price": "8000.00"},
+    "iva": {"code": "01", "rate": "19.00", "importe": "3040.00"},
+    "pago": {"payment_form": "1", "payment_method_code": "10", "amount": "19040.00"},
+    "total_cop": "19040.00"
+  },
+  "previa": {
+    "ambiente": "sandbox",
+    "empresa": "DEMO",
+    "reference_code": "DEMO-V-17",
+    "comprador": "Consumidor Final",
+    "linea": {"code_reference": "DEMO-A", "quantity": "2.00", "price": "8000.00"},
+    "iva": {"code": "01", "rate": "19.00", "importe": "3040.00"},
+    "pago": {"payment_form": "1", "payment_method_code": "10", "amount": "19040.00"},
+    "total_cop": "19040.00",
+    "is_validated": true,
+    "number": "DEMO-FV17",
+    "cufe": "MARCADOR-SINTETICO"
+  }
+}

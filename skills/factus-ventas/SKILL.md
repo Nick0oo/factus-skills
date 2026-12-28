@@ -31,7 +31,11 @@ python scripts/validar.py
 
 Resultado esperado: `Borrador local COP | base 16000.00 | IVA 3040.00 | total 19040.00 | sin emitir`.
 
-Para ensayar cambios guarda una copia sintética local y ejecuta `python scripts/validar.py copia.json`. El ejercicio admite una línea, unidad 94, estándar 999, IVA 01 al 19 %, sin descuentos, contado en efectivo y [consumidor final](https://developers.factus.com.co/facturas/ejemplos/estandar-consumidor-final/). Con una unidad de 8000.00 cambia también el pago a 9520.00. Si dejas 19040.00 debe fallar. Otros perfiles requieren su propio cálculo. El resultado local no acredita habilitación, unicidad de referencia ni aceptación de Factus.
+Para ensayar cambios guarda una copia sintética local y ejecuta `python scripts/validar.py copia.json`. El verificador solo cubre este ejercicio.
+
+- **Precio fijo.** `items[0].price` vale 8000.00 COP netos por unidad. Los 9520.00 ya incluyen IVA en esta venta. Usarlos como precio y volver a aplicar el impuesto lo cobra dos veces. Revisa primero el precio, sin aumentar el pago. Para probar una unidad cambia únicamente `quantity` a "1.00" y `payment_details[0].amount` a "9520.00". En otras ventas confirma la base con el origen, pues el importe por sí solo no revela si incluye IVA.
+- **Alcance.** Una línea, unidad 94, estándar 999, IVA 01 al 19 %, sin descuentos y un pago de contado en efectivo. Usa `reference_code` con prefijo `DEMO-` seguido de mayúsculas ASCII, dígitos o guiones. Se presupone un solo rango activo y se rechaza `numbering_range_id` en este ejercicio.
+- **Comprador.** El [ejemplo de factura con consumidor final de Factus](https://developers.factus.com.co/facturas/ejemplos/estandar-consumidor-final/) muestra `identification_document_code` "13" e `identification` "22222222222" (11 dígitos). El verificador reproduce ese ejemplo. Confirma los requisitos aplicables con el proveedor antes de usar datos reales. Esta comprobación local no acredita una regla general de la DIAN, habilitación, unicidad de referencia ni aceptación de Factus.
 
 Para preparar otra venta sustituye la referencia de demostración por la reservada para la operación, el cliente por el comprador correcto y cada línea y pago por los datos confirmados. Verifica el rango, el régimen aplicable y el correo antes de presentar el borrador. Nunca transmitas el ejemplo.
 

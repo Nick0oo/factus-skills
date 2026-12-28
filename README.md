@@ -48,7 +48,7 @@ python skills/factus-ventas/scripts/validar.py
 python skills/factus-diagnostico/scripts/conciliar.py
 ```
 
-Espera una base de 16000.00 COP, IVA de 3040.00 y total de 19040.00. El segundo comando muestra cómo responder ante un duplicado, un pendiente propio, un posible bloqueo ajeno, una consulta fallida y falta de habilitación. Ambos funcionan también desde las carpetas instaladas. Consulta la [guía de preparación](skills/factus-ventas/SKILL.md) para probar una copia con un pago incorrecto.
+Espera una base de 16000.00 COP, IVA de 3040.00 y total de 19040.00. El precio neto fijo es 8000.00 por unidad. El segundo comando muestra todos los casos. Añade `409 identica` para practicar la recuperación de una factura propia validada o `409 ausente` para investigar un bloqueo sin coincidencia propia. Ambos programas funcionan también desde las carpetas instaladas. Consulta la [guía de preparación](skills/factus-ventas/SKILL.md) para probar una copia con un pago incorrecto.
 
 ## Trabajar con datos reales
 

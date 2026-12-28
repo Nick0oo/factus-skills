@@ -38,7 +38,22 @@ Accept: application/json
 
 ## Casos de factura para reproducir sin red
 
-Con Python 3.11+ ejecuta `python scripts/conciliar.py` desde esta carpeta para ver [cinco decisiones simuladas](scripts/conciliar.py). Las etiquetas resumen evidencia ya comprobada, no son campos de respuesta de Factus.
+Desde esta carpeta, con Python 3.11+, ejecuta [el simulador](scripts/conciliar.py) sin argumentos para ver todos los casos o elige uno. Usa `--help` para consultar las combinaciones.
+
+```sh
+python scripts/conciliar.py 409 identica
+python scripts/conciliar.py 409 conflicto
+python scripts/conciliar.py 409 pendiente
+python scripts/conciliar.py 409 ausente
+python scripts/conciliar.py 409 ajena
+python scripts/conciliar.py 409 incierta
+python scripts/conciliar.py 403 sin-permiso
+python scripts/conciliar.py 402 sin-habilitacion
+```
+
+Compara [la reserva y la factura previa sintéticas](references/conciliacion.json). Son resúmenes locales con un marcador de CUFE ficticio. El estado HTTP corresponde al intento original y la evidencia a la conciliación posterior. En `identica` la previa validada coincide y se recupera sin repetir la emisión. En `conflicto` cambia el artículo aunque el importe coincida. En `pendiente` falta validación. Ambos casos bloquean la operación.
+
+Con `ausente` la consulta propia concluyó sin coincidencias. Solo usa `ajena` si un administrador ya confirmó otro pendiente sin revelar sus datos. Con `incierta` la lectura no permite concluir. Ninguno de estos casos autoriza reenvíos ni borrados.
 
 - **Pago incorrecto.** Dos unidades netas de 8000.00, sin descuento e IVA supuesto del 19 %, dan 16000.00 + 3040.00. Si `payment_details[0].amount` es "19039.99", falta 0.01 COP. Detén el borrador y comprueba el reparto.
 - **IVA duplicado.** Si copias el bruto unitario 9520.00 en `items[0].price` y vuelves a aplicar el 19 %, obtienes 22657.60. Con la base neta confirmada de 8000.00 corresponden 19040.00. Revisa `taxes` antes de ajustar el pago.
